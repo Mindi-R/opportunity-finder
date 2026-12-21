@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opportunity finder</title>
+<meta name="claude:search" content="A personal finder for funded fellowships, research internships, research assistant roles, master's, PhD places and scholarships in any field. Each person uploads their own CV and enters keywords; Claude searches the web to build their list, reads their skills from the CV, and separate eligibility, relevance and admissions agents score each opportunity. It has a master's and PhD finder with an application kit, an applications board and a ranked list of skills to learn. Deep teal, coral and sunflower colours with light and dark modes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Palettes are written out in full for each theme (no light-dark()), so every browser gets the same colours. */
+:root{color-scheme:light;
+ --bg:#ffffff;--tint:#e4f2ef;--card:#ffffff;--ink:#0b2a30;--mute:#456267;--line:#cfe2de;--soft:#eef6f4;
+ --brand:#0f5c63;--brand2:#0a4a50;--onbrand:#ffffff;--onbrand2:#d5eeea;
+ --coral:#e04a2f;--sun:#ffd23f;--sunink:#1d1600;
+ --cF:#c0391f;--cI:#0a7565;--cM:#2747c8;--cP:#a3285f;--cS:#8a5a00;
+ --g1:#2747c8;--g2:#a3285f;--focus:#2747c8;--shadow:rgba(11,42,48,.12);--scrim:rgba(3,15,18,.45)}
+:root[data-theme=dark]{color-scheme:dark;
+ --bg:#071a1e;--tint:#0e2b31;--card:#0f262b;--ink:#e8f5f2;--mute:#9dbdb9;--line:#25474e;--soft:#14343a;
+ --brand:#0b3a40;--brand2:#082c31;--onbrand:#ffffff;--onbrand2:#bfe0db;
+ --coral:#ff7d62;--sun:#ffd23f;--sunink:#1d1600;
+ --cF:#ff9278;--cI:#4fd8bd;--cM:#9db3ff;--cP:#ff8cbf;--cS:#ffc857;
+ --g1:#1f3480;--g2:#6a1d44;--focus:#9db3ff;--shadow:rgba(0,0,0,.4);--scrim:rgba(0,0,0,.6)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
+ --bg:#071a1e;--tint:#0e2b31;--card:#0f262b;--ink:#e8f5f2;--mute:#9dbdb9;--line:#25474e;--soft:#14343a;
+ --brand:#0b3a40;--brand2:#082c31;--onbrand:#ffffff;--onbrand2:#bfe0db;
+ --coral:#ff7d62;--sun:#ffd23f;--sunink:#1d1600;
+ --cF:#ff9278;--cI:#4fd8bd;--cM:#9db3ff;--cP:#ff8cbf;--cS:#ffc857;
+ --g1:#1f3480;--g2:#6a1d44;--focus:#9db3ff;--shadow:rgba(0,0,0,.4);--scrim:rgba(0,0,0,.6)}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+body.lock{overflow:hidden}
+a{color:inherit;text-underline-offset:3px}
+h1,h2,h3{line-height:1.1;margin:0;font-weight:700;letter-spacing:-.01em;color:inherit}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(23px,3vw,30px)}
+h3{font-size:17px;line-height:1.3}
+p{margin:0 0 10px;max-width:68ch}
+.muted{color:var(--mute)}.small{font-size:14px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+svg{flex:none}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:var(--brand);color:var(--onbrand)}
+.top .wrap{display:flex;align-items:center;gap:4px 18px;min-height:64px}
+.brand{font-weight:800;font-size:18px;display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--onbrand);flex:none}
+.brand svg{width:30px;height:30px}
+nav{display:flex;gap:2px;overflow-x:auto;flex:1 1 auto;scrollbar-width:none}
+nav a{flex:none;text-decoration:none;padding:21px 11px 18px;font-weight:600;font-size:15px;color:var(--onbrand2);border-bottom:3px solid transparent}
+nav a:hover{color:var(--onbrand)}
+nav a[aria-current=page]{color:var(--onbrand);border-bottom-color:var(--sun)}
+nav a .n{font-size:12px;background:rgba(255,255,255,.18);color:var(--onbrand);border-radius:10px;padding:1px 7px;margin-left:4px}
+.tright{display:flex;align-items:center;gap:10px;margin-left:auto;flex:none}
+#saveState{font-size:13px;color:var(--onbrand2)}
+#themeBtn{width:42px;min-height:42px;padding:0;border-radius:12px;background:rgba(255,255,255,.12);color:var(--onbrand);border:1.5px solid rgba(255,255,255,.22)}
+#themeBtn:hover{background:rgba(255,255,255,.22)}
+#themeBtn svg{width:20px;height:20px}
+@media(max-width:820px){.top .wrap{flex-wrap:wrap;padding-top:10px}nav{order:3;flex-basis:100%;margin-inline:-8px}nav a{padding:10px 9px 11px}#saveState{display:none}}
+/* controls */
+button,.btn{font:inherit;font-weight:700;min-height:44px;padding:9px 18px;border-radius:12px;border:0;background:var(--brand);color:var(--onbrand);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:hover,.btn:hover{filter:brightness(1.1)}
+.btn.ghost,button.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.btn.ghost:hover,button.ghost:hover{border-color:var(--ink);filter:none}
+button.cta,.btn.cta{background:var(--sun);color:var(--sunink)}
+button.link{background:none;border:0;color:inherit;text-decoration:underline;padding:0 4px;min-height:32px;font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed;filter:none}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;min-height:44px;padding:9px 12px;width:100%}
+input::placeholder,textarea::placeholder{color:var(--mute);opacity:1}
+input:focus,select:focus,textarea:focus{border-color:var(--focus);outline:none;box-shadow:0 0 0 3px var(--soft)}
+textarea{min-height:200px;resize:vertical;line-height:1.45}
+label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px;font-weight:600}
+summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:600}
+.view{display:none;padding-block:28px 80px}.view.on{display:block}
+.sec{margin-top:36px}
+.sech{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.two{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:28px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+/* type pills */
+.tp{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--c)}
+.tp::before{content:"";width:9px;height:9px;border-radius:3px;background:var(--c)}
+.tF{--c:var(--cF)}.tI{--c:var(--cI)}.tM{--c:var(--cM)}.tP{--c:var(--cP)}.tS{--c:var(--cS)}
+.kind{font-size:13px;color:var(--mute)}
+/* cards */
+.card{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:9px;cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s,transform .15s}
+.card:hover{border-color:var(--c,var(--ink));box-shadow:0 8px 24px var(--shadow);transform:translateY(-2px)}
+.ctop{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.ctop>div{display:flex;flex-direction:column;gap:2px}
+.card h3{font-size:17px}
+.due{font-size:13px;font-weight:700;align-self:flex-start;padding:3px 10px;border-radius:8px;background:var(--soft);color:var(--ink)}
+.due.soon{background:var(--sun);color:var(--sunink)}
+.fund{font-size:14px}
+.src{font-size:12px;color:var(--mute)}
+.chance .meter{height:8px;border-radius:5px;background:var(--soft);overflow:hidden}
+.chance .meter i{display:block;height:100%;background:var(--m,var(--cM));border-radius:5px}
+.chance span{display:block;font-size:14px;margin-top:5px;color:var(--mute)}
+.chance span b{color:var(--m,var(--ink));font-size:16px}
+.chance.blk span{color:var(--ink);font-weight:600}
+.bG{--m:var(--cI)}.bO{--m:var(--cM)}.bR{--m:var(--cS)}.bL{--m:var(--cF)}
+.miss{font-size:14px;color:var(--mute)}
+.miss b{color:var(--ink);font-weight:600}
+.star{min-height:36px;width:36px;padding:0;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--mute);flex:none}
+.star svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.star[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--sunink)}
+.star[aria-pressed=true] svg{fill:currentColor}
+/* hero and onboarding */
+.heroband{background:var(--brand);color:var(--onbrand);border-radius:26px;padding:clamp(24px,4vw,48px);position:relative;overflow:hidden}
+.heroband::before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:var(--coral);opacity:.25;left:-120px;bottom:-200px}
+.heroband>*{position:relative}
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero p.lead{font-size:19px;color:var(--onbrand2);margin-top:16px}
+.hero h1 em{font-style:normal;color:var(--sun)}
+.hero .note{color:var(--onbrand2);font-size:14px;margin-top:22px}
+.globe{width:100%;max-width:400px;display:block;margin:6px auto 0}
+.drop{border:2.5px dashed rgba(255,255,255,.55);border-radius:22px;background:var(--brand2);min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:26px;cursor:pointer;color:var(--onbrand)}
+.drop span{color:var(--onbrand2)}
+.drop:hover,.drop.over{background:var(--sun);color:var(--sunink);border-color:var(--sunink)}
+.drop:hover span,.drop.over span{color:var(--sunink)}
+.drop svg{width:54px;height:54px}
+.drop b{font-size:21px}
+.heroband textarea{background:#fff;color:#0b2a30}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:26px}
+.steps div{border-top:3px solid var(--sun);padding-top:10px;font-size:15px;color:var(--onbrand2)}
+.steps b{display:block;color:var(--onbrand)}
+@media(max-width:600px){.steps{grid-template-columns:minmax(0,1fr)}}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+.fields .full{grid-column:1/-1}
+@media(max-width:560px){.fields{grid-template-columns:minmax(0,1fr)}}
+.gpa{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px}
+.kw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.kwc{display:inline-flex;align-items:center;gap:4px;background:var(--tint);color:var(--ink);border-radius:20px;padding:3px 4px 3px 12px;font-size:14px;font-weight:600}
+.kwc button{min-height:28px;width:28px;padding:0;border-radius:50%;background:transparent;color:var(--ink);font-size:15px}
+.kwc button:hover{background:var(--line)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{display:inline-flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:20px;padding:6px 14px;min-height:40px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;margin:0;background:var(--card)}
+.opt input{width:18px;height:18px;min-height:0;accent-color:var(--brand);margin:0}
+.opt:has(input:checked){border-color:var(--brand);background:var(--tint)}
+/* home */
+.hello{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.pchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.pchip{font-size:14px;background:var(--tint);color:var(--ink);border-radius:20px;padding:4px 12px;font-weight:500}
+.searchbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:20px;padding:14px 18px;border:1.5px solid var(--line);border-radius:16px;background:var(--card)}
+.searchbar .kw{flex:1 1 300px}
+.ctabox{display:flex;gap:16px 24px;align-items:center;flex-wrap:wrap;background:var(--brand);color:var(--onbrand);border-radius:20px;padding:22px 24px;margin-top:16px;position:relative;overflow:hidden}
+.ctabox::after{content:"";position:absolute;right:-40px;top:-60px;width:200px;height:200px;border-radius:50%;background:var(--coral);opacity:.3}
+.ctabox>*{position:relative;z-index:1}
+.ctabox p{margin:0;flex:1 1 300px;color:var(--onbrand2)}
+.ctabox b{font-size:19px;display:block;margin-bottom:2px;color:var(--onbrand)}
+.agenda{display:flex;flex-direction:column}
+.ag{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
+.ag:last-child{border-bottom:0}
+.ag.me{cursor:default}
+.ag .d{text-align:center;border-radius:12px;background:var(--tint);color:var(--ink);padding:5px 0;line-height:1.1}
+.ag .d b{display:block;font-size:19px}
+.ag .d span{font-size:12px}
+.ag .d.soon{background:var(--sun);color:var(--sunink)}
+.ag .t{font-weight:600;line-height:1.3}
+.ag .s{font-size:13px;color:var(--mute)}
+.skmini{display:flex;flex-direction:column;gap:12px}
+.skmini div b{display:block;font-weight:600}
+.bar{height:8px;border-radius:5px;background:var(--soft);overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:var(--coral);border-radius:5px}
+/* browse */
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ctl select{width:auto}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:6px 15px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:600}
+.chip[aria-pressed=true]{background:var(--brand);color:var(--onbrand);border-color:var(--brand)}
+.search{flex:1 1 260px}
+.toggle{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);margin:0;min-height:44px;font-weight:500}
+.toggle input{width:20px;height:20px;min-height:0;accent-color:var(--brand)}
+.bucket{margin-top:26px}
+.bucket h3{font-size:15px;color:var(--mute);font-weight:700;margin-bottom:8px}
+.rows{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 150px 190px 36px;gap:8px 18px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--ink)}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--soft)}
+.row .nm{font-weight:700;line-height:1.3}
+.row .sub{font-size:14px;color:var(--mute);display:flex;gap:4px 10px;flex-wrap:wrap}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr) 36px}.row .due{grid-column:1;grid-row:2}.row .chance{grid-column:1/-1}.row .star{grid-column:2;grid-row:1}}
+.empty{padding:28px;text-align:center;color:var(--mute);background:var(--card);border:1.5px dashed var(--line);border-radius:16px}
+/* grad */
+.gradhead{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border-radius:22px;padding:26px 26px 22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 24px;align-items:center}
+.gradhead p{color:#eef0ff;margin:8px 0 0}
+.gradhead .gstats{display:flex;gap:22px;flex-wrap:wrap}
+.gradhead .gstats div b{display:block;font-size:30px;line-height:1;color:#fff}
+.gradhead .gstats div span{font-size:13px;color:#eef0ff}
+@media(max-width:700px){.gradhead{grid-template-columns:minmax(0,1fr)}}
+.kit label{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px;font-weight:500;padding:8px 0;border-bottom:1px solid var(--line);margin:0;cursor:pointer}
+.kit label:last-of-type{border-bottom:0}
+.kit input{width:20px;height:20px;min-height:0;accent-color:var(--cP);flex:none}
+.kitbar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin:8px 0 12px}
+.kitbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cM),var(--cP))}
+/* board */
+.board{display:grid;grid-template-columns:repeat(6,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:10px}
+.col{background:var(--tint);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:160px}
+.col h3{font-size:15px;padding:4px 6px;display:flex;justify-content:space-between}
+.col .card{padding:12px;gap:6px}
+.col .card h3{font-size:15px}
+/* skills */
+.skrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 20px;padding:18px 20px;border-bottom:1px solid var(--line);align-items:center}
+.skrow:last-child{border-bottom:0}
+.skrow .how{grid-column:1/-1;font-size:15px}
+.skrow .for{grid-column:1/-1;font-size:14px;color:var(--mute);margin-top:-4px}
+.skrow .bar{height:10px}
+.skrow.top .bar i{background:var(--cI)}
+@media(max-width:600px){.skrow{grid-template-columns:minmax(0,1fr)}}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;flex:none;background:var(--card)}
+.seg button{min-height:36px;border:0;border-radius:0;background:transparent;color:var(--ink);padding:5px 11px;font-size:14px;font-weight:600}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--brand);color:var(--onbrand)}
+.sklist>div{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:7px 0;font-size:15px;flex-wrap:wrap}
+.sklist>div>span{flex:1 1 160px}
+.sklist .rm{min-height:32px;width:32px;padding:0;background:transparent;color:var(--mute);border-radius:8px}
+.sklist .rm:hover{background:var(--soft);color:var(--ink)}
+.ai{background:var(--tint);color:var(--ink);border-radius:14px;padding:14px 16px;font-size:15px}
+.ai ul{margin:4px 0 10px;padding-left:20px}
+.ai h4{margin:10px 0 2px;font-size:15px}
+.ai h4:first-child{margin-top:0}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.dates .dr{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+/* drawer */
+#scrim{position:fixed;inset:0;background:var(--scrim);z-index:40}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(580px,100%);background:var(--bg);color:var(--ink);z-index:41;overflow-y:auto;box-shadow:-10px 0 40px var(--shadow);padding:0 0 40px}
+#drawer .dtop{background:var(--tint);padding:18px 24px 20px;border-bottom:4px solid var(--c,var(--brand))}
+#drawer .dbody{padding:0 24px}
+#drawer .dh{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:8px}
+#drawer h2{font-size:25px}
+.x{min-height:40px;width:40px;padding:0;background:var(--card);color:var(--ink);border:1.5px solid var(--line);flex:none}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.acts select{width:auto;flex:1 1 160px}
+.notice{border-radius:12px;padding:10px 14px;font-size:15px;margin:14px 0 0;background:var(--card);border:1.5px solid var(--coral);color:var(--ink)}
+.big{display:flex;align-items:baseline;gap:10px}
+.big b{font-size:44px;line-height:1;color:var(--m,var(--ink))}
+dl.facts{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 14px;margin:0;font-size:15px}
+dl.facts dt{color:var(--mute)}dl.facts dd{margin:0}
+.need>div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:15px;flex-wrap:wrap}
+.dsec{margin-top:26px}
+.dsec>h3{margin-bottom:10px}
+.agents{display:grid;gap:8px;margin-top:12px}
+.agent{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 14px;font-size:15px}
+.agent>div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.agent>div b{display:flex;align-items:center;gap:8px}
+.agent>div b::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--a)}
+.agent>div span{font-weight:700}
+.agent p{margin:4px 0 0;color:var(--mute)}
+.aE{--a:var(--cI)}.aR{--a:var(--cM)}.aA{--a:var(--cP)}.aC{--a:var(--cS)}
+/* Explore */
+.exhero{background:var(--brand);color:var(--onbrand);border-radius:26px;padding:clamp(22px,4vw,44px);position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:center}
+.exhero::before{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:var(--coral);opacity:.25;left:-140px;bottom:-220px}
+.exhero>*{position:relative}
+.exhero h1{font-size:clamp(28px,4.4vw,46px)}
+.exhero h1 em{font-style:normal;color:var(--sun)}
+.exhero .lead{font-size:18px;color:var(--onbrand2);margin-top:12px}
+@media(max-width:860px){.exhero{grid-template-columns:minmax(0,1fr)}#heroPic{display:none}}
+.sbox{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:8px;margin-top:20px;background:var(--card);padding:8px;border-radius:16px}
+.sbox input,.sbox select{border-color:transparent;background:var(--soft);color:var(--ink)}
+.sbox select{width:auto;max-width:210px}
+@media(max-width:760px){.sbox{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.sbox input,.sbox button{grid-column:1/-1}.sbox select{max-width:none;width:100%}}
+.try{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;color:var(--onbrand2);font-size:14px}
+.try button{min-height:34px;padding:4px 12px;border-radius:18px;background:rgba(255,255,255,.14);color:var(--onbrand);font-weight:600;font-size:14px;border:1px solid rgba(255,255,255,.2)}
+.try button:hover{background:var(--sun);color:var(--sunink);filter:none}
+.cvline{margin-top:18px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--brand2);color:var(--onbrand2);font-size:15px;border:2px dashed transparent}
+.cvline b{color:var(--onbrand)}
+.cvline span{flex:1 1 260px}
+.cvline.over{background:var(--sun);color:var(--sunink);border-color:var(--sunink)}
+.cvline.over b{color:var(--sunink)}
+.odds span{display:block;font-size:14px;color:var(--mute)}
+.odds b{color:var(--ink)}
+.listgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.chip .c{font-size:12px;opacity:.75;margin-left:4px}
+.srcrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.srcrow:last-child{border-bottom:0}
+/* The page's own theme switch. It sets data-ui-theme, separate from the host's data-theme, and wins over it. */
+html:root[data-ui-theme=light]{color-scheme:light;
+ --bg:#ffffff;--tint:#e4f2ef;--card:#ffffff;--ink:#0b2a30;--mute:#456267;--line:#cfe2de;--soft:#eef6f4;
+ --brand:#0f5c63;--brand2:#0a4a50;--onbrand:#ffffff;--onbrand2:#d5eeea;
+ --coral:#e04a2f;--cF:#c0391f;--cI:#0a7565;--cM:#2747c8;--cP:#a3285f;--cS:#8a5a00;
+ --g1:#2747c8;--g2:#a3285f;--focus:#2747c8;--shadow:rgba(11,42,48,.12);--scrim:rgba(3,15,18,.45)}
+html:root[data-ui-theme=dark]{color-scheme:dark;
+ --bg:#071a1e;--tint:#0e2b31;--card:#0f262b;--ink:#e8f5f2;--mute:#9dbdb9;--line:#25474e;--soft:#14343a;
+ --brand:#0b3a40;--brand2:#082c31;--onbrand:#ffffff;--onbrand2:#bfe0db;
+ --coral:#ff7d62;--cF:#ff9278;--cI:#4fd8bd;--cM:#9db3ff;--cP:#ff8cbf;--cS:#ffc857;
+ --g1:#1f3480;--g2:#6a1d44;--focus:#9db3ff;--shadow:rgba(0,0,0,.4);--scrim:rgba(0,0,0,.6)}
+/* toast */
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:50;background:var(--ink);color:var(--bg);border-radius:16px;padding:12px 18px;width:min(520px,calc(100% - 32px));box-shadow:0 10px 30px var(--shadow);font-size:15px}
+#toast .tb{height:5px;background:rgba(127,127,127,.35);border-radius:3px;margin-top:8px;overflow:hidden}
+#toast .tb i{display:block;height:100%;width:0;background:var(--sun);transition:width .3s}
+footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-block:20px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="wrap">
+  <a class="brand" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#ffd23f"/><path d="M6 19c6-1 14-6 20-12" stroke="#0b2a30" stroke-width="2.2" fill="none" stroke-dasharray="3 3" stroke-linecap="round"/><path d="M22 8l5-2-2 5z" fill="#e04a2f"/><circle cx="8" cy="19" r="2.6" fill="#e04a2f"/></svg>Opportunity finder</a>
+  <nav aria-label="Views">
+   <a href="#home" data-v="home">Explore</a>
+   <a href="#grad" data-v="grad">Master's &amp; PhD</a>
+   <a href="#applications" data-v="applications">Saved <span class="n" id="nApps">0</span></a>
+   <a href="#skills" data-v="skills">Skills to learn</a>
+   <a href="#profile" data-v="profile">My CV</a>
+  </nav>
+  <div class="tright"><span id="saveState">Saved in this browser</span><button id="themeBtn" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"></button></div>
+ </div>
+</header>
+
+<main>
+<!-- HOME -->
+<section class="view" id="v-home"><div class="wrap">
+ <div class="exhero">
+  <div>
+   <h1>Find funded research opportunities <em>in your field</em>.</h1>
+   <p class="lead">Fellowships, research internships, RA roles, master's, PhDs and scholarships, worldwide. Search by topic, then add your CV to see your own chances.</p>
+   <form class="sbox" id="sf" role="search">
+    <input id="sq" aria-label="Topics to search for" placeholder="What are you into? e.g. climate science, robotics" autocomplete="off">
+    <select id="sty" aria-label="Type"><option value="any">Any type</option><option value="short">Internships, RAs &amp; fellowships</option><option value="I">Internships &amp; RAs</option><option value="F">Fellowships</option><option value="grad">Master's, PhDs &amp; scholarships</option><option value="M">Master's</option><option value="P">PhDs</option><option value="S">Scholarships</option></select>
+    <select id="sreg" aria-label="Region"></select>
+    <button class="cta" id="sGo" type="submit">Search</button>
+   </form>
+   <div class="try" id="try"></div>
+   <div class="cvline" id="cvLine"></div>
+  </div>
+  <div id="heroPic" aria-hidden="true"></div>
+ </div>
+ <div class="ctabox" id="cta" hidden>
+  <p><b id="ctaT"></b><span id="ctaS"></span></p>
+  <button class="cta" id="aiAll">Check my chances</button>
+ </div>
+ <div class="two sec">
+  <div>
+   <div class="sech"><h2 id="listH">Your list</h2><span class="small muted" id="listN"></span></div>
+   <div class="chips" id="srcs" role="group" aria-label="Source"></div>
+   <div class="chips" id="types" role="group" aria-label="Type" style="margin-top:8px"></div>
+   <div class="ctl" style="margin-top:10px">
+    <div class="search"><input id="q" type="search" placeholder="Filter your list by name, country or skill" aria-label="Filter your list"></div>
+    <select id="sort" aria-label="Sort"><option value="deadline">Soonest deadline</option><option value="chance">Best chance</option></select>
+    <label class="toggle"><input type="checkbox" id="hideClosed" checked> Hide closed</label>
+   </div>
+   <div id="list"></div>
+  </div>
+  <div>
+   <div class="sech"><h2>Coming up</h2></div>
+   <div class="panel agenda" id="agenda" style="padding:6px 16px"></div>
+   <div class="sech" style="margin-top:28px"><h2>Learn next</h2><a class="small" href="#skills">All skills</a></div>
+   <div class="panel skmini" id="skmini"></div>
+   <details class="panel" style="margin-top:20px"><summary>Add an opportunity yourself</summary>
+    <form id="addF" style="display:grid;gap:10px;margin-top:10px">
+     <div><label for="aN">Name</label><input id="aN" required></div>
+     <div><label for="aT">Type</label><select id="aT"><option value="I">Internship / RA</option><option value="F">Fellowship</option><option value="M">Master's</option><option value="P">PhD</option><option value="S">Scholarship</option></select></div>
+     <div><label for="aR">Country</label><input id="aR"></div>
+     <div><label for="aD">Deadline</label><input id="aD" type="date"></div>
+     <div><label for="aU">Link</label><input id="aU" type="url" placeholder="https://"></div>
+     <div><label for="aE">Skills it asks for (comma-separated)</label><input id="aE"></div>
+     <button type="submit">Add to my list</button>
+    </form>
+   </details>
+  </div>
+ </div>
+</div></section>
+
+<!-- GRAD -->
+<section class="view" id="v-grad"><div class="wrap">
+ <div class="gradhead">
+  <div><h1 style="font-size:clamp(28px,4vw,42px)">Master's &amp; PhD finder</h1><p>Funded degrees and scholarships, scored on your profile. Statements and letters decide these, so get your application kit ready early.</p></div>
+  <div class="gstats" id="gStats"></div>
+ </div>
+ <div class="two sec" style="margin-top:24px">
+  <div>
+   <div class="chips" id="gTypes" role="group" aria-label="Degree"></div>
+   <div class="ctl" style="margin-top:10px">
+    <select id="gReg" aria-label="Region"></select>
+    <select id="gSort" aria-label="Sort"><option value="deadline">Soonest deadline</option><option value="fit">Best fit</option></select>
+    <label class="toggle"><input type="checkbox" id="gFund"> Fully funded only</label>
+    <label class="toggle"><input type="checkbox" id="gHide" checked> Hide closed</label>
+   </div>
+   <div class="grid" id="gList" style="margin-top:16px"></div>
+  </div>
+  <div>
+   <div class="panel">
+    <div class="sech" style="margin-bottom:4px"><h3>Your application kit</h3><b id="kitPct">0%</b></div>
+    <div class="kitbar"><i id="kitBar" style="width:0"></i></div>
+    <div class="kit" id="kit"></div>
+   </div>
+   <div class="panel" style="margin-top:16px">
+    <h3>Ask the grad-school agents</h3>
+    <p class="small muted" style="margin-top:6px">Eligibility, research-fit and admissions agents score every open programme here on your CV. Open one to add the coach: a statement angle and labs to look at.</p>
+    <button id="gAI" disabled style="width:100%">Check my grad chances</button>
+   </div>
+   <div class="panel" style="margin-top:16px">
+    <h3>Find programmes with Claude</h3>
+    <p class="small muted" style="margin-top:6px">Searches the web for funded programmes in your field. Only what you type here is searched, never your CV.</p>
+    <div style="display:grid;gap:8px">
+     <input id="gq" aria-label="Field" placeholder="Field or topic">
+     <div class="ctl"><select id="gdt" aria-label="Degree" style="flex:1"><option>Master's</option><option>PhD</option><option>Scholarship</option></select><select id="gdr" aria-label="Region" style="flex:1"></select></div>
+     <button id="gGo" class="ghost" disabled>Search</button>
+    </div>
+   </div>
+  </div>
+ </div>
+ <div class="sech sec"><h2 id="gfH" hidden>Found by Claude</h2></div>
+ <div class="grid" id="gFound"></div>
+</div></section>
+
+<!-- APPLICATIONS -->
+<section class="view" id="v-applications"><div class="wrap">
+ <div class="sech"><h2>My applications</h2><span class="small muted">Star an opportunity to shortlist it, then change its status as you go.</span></div>
+ <div class="board" id="board"></div>
+</div></section>
+
+<!-- SKILLS -->
+<section class="view" id="v-skills"><div class="wrap">
+ <div class="sech"><h2>What to learn next</h2><button id="planBtn" disabled>Draft a 12-week plan with Claude</button></div>
+ <p class="muted">The skills your opportunities ask for that your CV doesn't show yet, ranked by how many open opportunities need them and how much they weigh them. Shortlisted ones count double. Set your level on any row and every chance updates.</p>
+ <div class="panel" id="plan" hidden style="white-space:pre-wrap;margin-bottom:20px"></div>
+ <div class="panel" style="padding:0" id="skList"></div>
+ <div id="aiGaps"></div>
+</div></section>
+
+<!-- PROFILE -->
+<section class="view" id="v-profile"><div class="wrap">
+ <div class="two">
+  <div>
+   <h2>Your profile</h2>
+   <p class="muted">Filled in from your CV. Saved privately to your own account. Other people using this page, including whoever shared it with you, can't see it.</p>
+   <div class="panel" style="margin-top:16px"><div class="fields" id="pf"></div></div>
+   <div class="sech sec"><h2>Where your list comes from</h2></div>
+   <div class="panel" id="lookP"></div>
+   <div class="sech sec"><h2>Your skills</h2><span class="small muted">From your CV · None / Some / Strong</span></div>
+   <div class="panel">
+    <div class="sklist" id="skMine"></div>
+    <div class="ctl" style="margin-top:12px"><input id="skAdd" style="flex:1 1 220px;width:auto" placeholder="Add a skill, e.g. Spanish, PCR, React" aria-label="Add a skill"><button class="ghost" id="skAddGo">Add</button></div>
+   </div>
+   <div class="sech sec"><h2>Your own dates</h2></div>
+   <div class="panel dates">
+    <p class="small muted">Exams, a language test, when letters are due. They appear in Coming up. Add one at a time, or paste lines like “2027-05-17 Final exams start”.</p>
+    <div id="dateList"></div>
+    <div class="ctl" style="margin-top:10px">
+     <input id="ndD" type="date" style="width:auto" aria-label="Date">
+     <input id="ndT" style="flex:1 1 200px;width:auto" placeholder="What happens" aria-label="What happens">
+     <button id="ndAdd" class="ghost">Add date</button>
+    </div>
+    <details style="margin-top:10px"><summary class="small">Paste several</summary>
+     <textarea id="ndPaste" style="min-height:120px;margin-top:8px" placeholder="2027-01-31 Take IELTS&#10;2027-05-17 Final exams start"></textarea>
+     <button id="ndPasteGo" class="ghost" style="margin-top:8px">Add these</button>
+    </details>
+   </div>
+  </div>
+  <div>
+   <h2>CV</h2>
+   <div class="btns">
+    <button class="ghost" id="cvPick">Upload a new CV</button>
+    <button id="cvAI" disabled>Read it again with Claude</button>
+   </div>
+   <div id="cvOut"></div>
+   <details style="margin-top:14px"><summary>CV text&nbsp;<span class="small muted" id="cvLen"></span></summary>
+    <textarea id="cvText" aria-label="CV text" style="margin-top:8px;min-height:320px" placeholder="Paste the text of your CV"></textarea>
+   </details>
+   <div class="panel sec">
+    <h3>Appearance</h3>
+    <div class="ctl" style="margin-top:10px"><select id="themeSel" aria-label="Theme"><option value="system">Match my device</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+   </div>
+   <div class="panel sec">
+    <h3>Start over</h3>
+    <p class="small muted" style="margin-top:6px">Deletes your CV, profile, list, statuses and the agents' results from this page.</p>
+    <button class="ghost" id="wipe">Delete my data</button>
+   </div>
+  </div>
+ </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">Your list is built from your own searches by Claude's web search, which uses only the words you type, never your CV. The optional starter list holds about 80 funded opportunities in computing, electronics and edge AI, collected in December 2026. Dates marked as estimates follow last year's cycle: check the official page before you rely on one.</div></footer>
+
+<input id="cvFile" type="file" accept=".pdf,.docx,.txt,.md,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+<div id="scrim" hidden></div>
+<aside id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" hidden></aside>
+<div id="toast" role="status" hidden><div id="toastT"></div><div class="tb" id="toastBar"><i id="toastB"></i></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeUrl=u=>/^https:\/\//i.test(String(u||''))?String(u):'';
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" stroke-linejoin="round"/></svg>';
+const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>';
+const MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>';
+
+/* ---------- starter-list skill names: label, CV pattern, how to learn ---------- */
+const SK={
+ res:['Research project with results',/research|thesis|final[- ]year project|\bfyp\b|capstone|undergraduate project/i,'Write up your main project as clear numbers (speed, accuracy, cost) and a one-page summary you can attach to emails.'],
+ pub:['Paper or preprint',/publication|proceedings|arxiv|journal|conference paper|workshop paper/i,'Turn your best project into a 4–6 page workshop paper or arXiv preprint, with a public repo beside it.'],
+ writ:['Research statement',/research statement|statement of purpose/i,'Draft a one-page research statement on your focus and have a supervisor mark it up.'],
+ ref:['Strong recommendation letters',null,'Brief two or three referees early with your CV, deadlines and what each letter should stress.'],
+ eng:['English test (IELTS / TOEFL)',/ielts|toefl|duolingo english|pte academic/i,'IELTS 6.5+ or TOEFL 90+ covers most programmes; ask whether a medium-of-instruction letter is accepted.'],
+ py:['Python',/python/i,'Clean, tested Python; NumPy and a small reproducible notebook.'],
+ cpp:['C / C++',/c\+\+|\bc\/c\+\+|embedded c\b|\bC\s*(,|\/|and)\s*(C\+\+|python|java|verilog)/i,'Modern C++17 (learncpp.com); a small project with CMake and unit tests.'],
+ swe:['Software engineering',/software engineer|java\b|typescript|javascript|\bapi\b|unit test|backend|full[- ]stack/i,'Ship one well-tested project with CI; read “The Missing Semester” (MIT).'],
+ ml:['Machine learning fundamentals',/machine learning|deep learning|neural net|\bcnn\b|computer vision|\bnlp\b|transformer|mobilenet|resnet/i,'fast.ai Practical Deep Learning, or Andrew Ng\'s Machine Learning Specialization.'],
+ pt:['PyTorch',/pytorch/i,'Official PyTorch tutorials; write your own training loop for a small model.'],
+ tfl:['TinyML deployment (TFLite Micro)',/tflite|tensorflow lite|tinyml|tflm|edge impulse|tensorflow micro/i,'Deploy a model to a microcontroller with TFLite Micro or Edge Impulse; measure latency and memory.'],
+ cmp:['Model compression',/quantiz|pruning|distillation|model compression|int8|low[- ]bit/i,'MIT 6.5940 TinyML and Efficient Deep Learning (Song Han): quantization, pruning, NAS. Free lectures online.'],
+ hdl:['Verilog / SystemVerilog RTL',/verilog|systemverilog|vhdl|\brtl\b|chisel/i,'HDLBits exercises, then a small datapath simulated in Verilator with a testbench.'],
+ fpga:['FPGA prototyping',/fpga|vivado|quartus|zynq|xilinx|artix|pynq/i,'Build and time a design on a dev board; CFU Playground pairs well with edge-AI work.'],
+ hls:['High-level synthesis (HLS)',/\bhls\b|high[- ]level synthesis|vitis hls/i,'Vitis HLS tutorials; port one kernel, such as a conv layer, and compare with RTL.'],
+ arch:['Computer architecture',/computer architecture|microarchitecture|pipelin|hardware accelerator|systolic/i,'Onur Mutlu\'s computer architecture lectures (ETH, free online) with Hennessy & Patterson.'],
+ rv:['RISC-V',/risc-?v/i,'Read the RISC-V ISA spec and extend a small core (VexRiscv, PicoRV32) in simulation.'],
+ emb:['Embedded C and microcontrollers',/microcontroller|stm32|esp32|arduino|embedded|firmware|\bmcu\b|nrf52/i,'Bare-metal C on an STM32 or ESP32: interrupts, DMA, peripherals.'],
+ rtos:['RTOS and real-time systems',/rtos|freertos|zephyr|real-time/i,'FreeRTOS or Zephyr basics; scheduling and worst-case timing.'],
+ lin:['Linux and shell',/linux|bash|shell script|ubuntu/i,'Command line, shell scripts, Make/CMake builds.'],
+ git:['Git and public code',/\bgit\b|github|gitlab/i,'Public repos with READMEs, results and clean history.'],
+ oss:['Open-source contributions',/open[- ]source contribut|merged pull request|contributor to|maintainer/i,'Land two or three good-first-issue fixes in a project you would propose to before GSoC.'],
+ hpc:['HPC / CUDA / parallel code',/cuda|openmp|\bmpi\b|\bhpc\b|gpu programming|parallel computing/i,'NVIDIA DLI CUDA basics; OpenMP on a multicore CPU.'],
+ data:['Data analysis (NumPy, pandas)',/pandas|numpy|data analysis|matplotlib|data science|\br\b programming/i,'pandas and matplotlib on a real dataset, in a reproducible notebook.'],
+ stat:['Statistics and probability',/statistic|probabilit/i,'MIT 18.05 Probability and Statistics (OCW).'],
+ math:['Linear algebra and optimization',/linear algebra|optimi[sz]ation|convex/i,'Strang\'s 18.06 Linear Algebra; Boyd\'s Convex Optimization lectures.'],
+ rob:['Robust / trustworthy ML',/robust|adversarial|trustworthy|uncertainty|explainab|fairness/i,'Adversarial robustness and uncertainty basics; try RobustBench models.'],
+ sem:['VLSI and semiconductor basics',/vlsi|cmos|asic|tape-?out|openlane|openroad|cadence|synopsys/i,'CMOS and timing basics; run a small design through OpenLane.'],
+ phys:['Physics background',/physics/i,'Only needed for physics-heavy projects at CERN, DESY or ESO; computing projects there need it less.'],
+ ros:['ROS2 / robotics',/\bros2?\b|robotic/i,'ROS2 tutorials on docs.ros.org.'],
+ hci:['HCI and user studies',/\bhci\b|user stud|usability/i,'Study design and basic stats for user studies.'],
+ bio:['Lab biology / bioinformatics',/bioinformatic|genomic|wet[- ]lab|pcr\b|molecular biology/i,'Pick computational groups if you have none; Rosalind problems for bioinformatics.'],
+ lead:['Leadership and outreach',/president|lead(er|ership)|organi[sz]ed|volunteer|mentor|teaching assistant|\bta\b/i,'One visible role (society lead, TA, mentor) gives fellowship panels something beyond grades.']
+};
+const SKK=Object.keys(SK);
+const keyOf=n=>String(n||'').toLowerCase().replace(/\s+/g,' ').trim();
+const TAX={};SKK.forEach(k=>{TAX[keyOf(SK[k][0])]={re:SK[k][1],how:SK[k][2]}});
+const nameOf=k=>SK[k]?SK[k][0]:String(k);
+
+/* ---------- starter list (computing, electronics, edge AI) ---------- */
+const T={F:'Fellowship',I:'Internship / RA',M:"Master's",P:'PhD',S:'Scholarship'};
+const TK={'Fellowship':'F','Internship / RA':'I',"Master's":'M','PhD':'P','Scholarship':'S'};
+const typeOf=s=>{s=String(s||'');return TK[s]||(/phd|doctor/i.test(s)?'P':/master/i.test(s)?'M':/scholar/i.test(s)?'S':/fellow/i.test(s)?'F':'I')};
+const R=[
+['f1','F','SMU Rising Scholars Fellowship 2027','Singapore','2026-12-31','C','S$2,000 after completion','Final-year or graduated; not SG citizens/PRs','Apply online; programme runs 11–15 May','Low','https://graduatestudies.smu.edu.sg/rising-scholars-fellowship-programme','5-day visit; outcome Feb 2027',['res','writ','ref','ml'],2,{country:/singapore/i}],
+['f2','F','NUS Young Fellowship Programme 2027','Singapore','2027-03-15','E','Free housing + S$500 travel allowance','Year 3+ undergraduates worldwide','Apply via GDA3 > Non-Degree > June Special Term','High','https://cde.nus.edu.sg/graduate/2026-nus-young-fellowship','Late June on-site + July online; airfare not covered',['res','ml','writ','py'],2],
+['f3','F','HKUST School of Engineering RPG Summer Camp','Hong Kong','2027-03-16','E','Check','Check eligibility for final-year students and graduates','Apply','Medium','https://seng.hkust.edu.hk/academics/research-postgraduate/summer-camp/application-guidelines','',['res','writ','ref','arch'],2],
+['f4','F',"NUS President's Graduate Fellowship (PGF)",'Singapore','','R','S$3,900/month + tuition (intl)','Nominated from PhD applicants','No separate form: apply to an NUS PhD','High','https://nusgs.nus.edu.sg/scholarships/presidents-graduate-fellowship','See the NUS PhD rows for deadlines',['res','pub','ref','writ'],1,{deg:1}],
+['i1','I','RC Trust Internship Program 2027','Germany (Bochum/Dortmund/Duisburg-Essen)','2026-12-31','C','Fully funded: travel, housing, living','Mainly MSc/PhD; bachelor\'s welcome; excellent record','Apply via online form; name 1–2 groups','Medium','https://rc-trust.ai/career/internship-program','Trustworthy AI. Up to 90 days. Results ~end Jan',['ml','pt','rob','py','math','res'],2],
+['i2','I','Weizmann Kupcinet-Getz International Summer Program','Israel','2027-01-20','E','USD 1,100 + up to USD 400 flight + housing','GPA 3.6/4 equivalent required','Apply','Low','https://info.weizmann.ac.il/kupcinet-getz-international-summer-program/','Date from aggregators; official page may still show last year',['res','py','data','stat'],1,{gpa:3.6}],
+['i3','I','CERN openlab Summer Student Programme','Switzerland','2027-01-21','C','Up to CHF 94/day','All nationalities; must stay enrolled','Apply: CV, letter, statement','High','https://careers.cern/?p=14772','9 weeks from ~21 Jun',['py','cpp','ml','lin','hpc','git'],1],
+['i4','I','CERN Summer Student Programme 2027','Switzerland','2027-01-21','C','CHF 94/day','All nationalities; must stay enrolled; non-member-state students stay 8 weeks','Apply (separate from openlab)','High','https://home.cern/summer-student-programme','Ideal start ~14 Jun 2027',['cpp','py','lin','data','phys'],1],
+['i5','I','Aalto AScI International Summer Research Programme','Finland','2027-01-31','C','EUR 2,000+/month gross + travel bonus','Bachelor\'s/master\'s worldwide; ~70 of 5,500 selected in 2026','Pick up to 3 projects (list out mid-Dec); apply 7–31 Jan','High','https://www.aalto.fi/en/aalto-university-science-institute-asci/aalto-university-science-institute-international-summer-research-programme','12 weeks Jun–Aug',['res','py','ml','writ'],1],
+['i6','I','ESO Summer Research Programme','Germany (Garching)','2027-01-31','C','Travel + shared flat + allowance','Not yet in a PhD; 2+ years of study; member states prioritised','Apply to a computational / data project','Low','https://eso.org/summerresearch','28 Jun – 6 Aug 2027; astronomy research',['py','data','stat','phys'],1],
+['i7','I','DESY Summer Student Programme 2027','Germany (Hamburg/Zeuthen)','2027-01-31','E','Free hostel + daily allowance','3 years of study; enrolled 20 Jul – 9 Sep; non-EU needs work permit','Apply to a computing / HPC / ML project','Medium','https://summerstudents.desy.de','20 Jul – 9 Sep 2027; you pay health insurance',['py','cpp','hpc','lin','phys'],2,{warn:'You must still be enrolled 20 Jul – 9 Sep'}],
+['i8','I','HKUST Summer UG Research Program','Hong Kong','2027-02-15','E','Check fees / stipend','Full-time UG outside HK/Mainland; CGA 3.0+','Apply (nomination or open route)','Medium','https://summercampus.hkust.edu.hk/node/41','8 weeks, mid-Jun to early Aug',['res','py','ml'],3,{gpa:3.0}],
+['i9','I','CityU Inbound Summer Research','Hong Kong','2027-02-15','C','Likely self-funded','Needs home-university nomination','Ask your international office','Low','https://www.cityu.edu.hk/en/csci/global-outreach/student-exchange/summer-exchange-programme/inbound-summer-exchange-programme','14 Jun – 6 Aug 2027',['res'],3,{warn:'Needs a nomination from your university'}],
+['i10','I','Google Summer of Code 2027','Remote','2027-04-01','E','Stipend','18+; open-source beginners welcome','Write a proposal to one organisation','Medium','https://developers.google.com/open-source/gsoc/timeline','Applications ~mid-Mar to early Apr',['oss','git','cpp','py','swe'],2],
+['i11','I','OIST Research Internship (Fall 2027)','Japan','2027-04-15','E','JPY 2,400/working day + flight','Recent graduates eligible','Apply','Medium','https://www.oist.jp/admissions/research-internship/apply-research-internship','4–6 months, Oct 2027 – Mar 2028',['res','py','ml','writ'],2],
+['i12','I','Max Planck CS internship (autumn start)','Germany','2027-04-30','E','Funded','Ask whether recent graduates are accepted','Apply 5+ months ahead','Medium','https://cis.mpg.de/internships','e.g. MPI-SWS embedded / real-time systems',['rtos','cpp','emb','arch','res'],1],
+['i13','I','A*STAR Research Engineer (IME, I2R, IHPC, IAIC)','Singapore','','R','Salary','Bachelor\'s enough','Search postings from Feb 2027','High','https://www.a-star.edu.sg/scholarships/home/apply-now','A common route into a Singapore PhD',['emb','ml','cpp','py','res'],3],
+['i14','I','NUS / NTU Research Assistant / Engineer','Singapore','','R','Salary','Bachelor\'s enough','Email lab PIs with your project results','High','https://cde.nus.edu.sg/graduate/graduate-programmes-by-research/how-to-apply/','',['res','ml','py','hdl'],3],
+['i15','I','HKUST ACCESS RA (Research Talent Hub)','Hong Kong','','R','Up to HK$18,000/month','Top-100 STEM institution rule','Email lab PIs','High','https://www.innohk.gov.hk/en/r-d-centres/air-innohk/ai-chip-center-for-emerging-smart-systems','AI-chip research',['hdl','arch','hls','fpga','ml'],3,{warn:'Talent Hub funding needs a degree from a top-100 STEM institution: check yours'}],
+['i16','I','ISTA Scientific Internship','Austria','','R','At least EUR 1,583/month','Recent bachelor\'s graduates','Email a group leader','Medium','https://phd.ista.ac.at/scientific-internships/','2 months – 1 year',['res','py','ml','math'],2],
+['i17','I','A*STAR SIPGA (next window)','Singapore','','R','S$2,000/month','Must stay enrolled','Ask which start dates are open','Medium','https://www.a-star.edu.sg/Scholarships/for-undergraduate-studies/singapore-international-pre-graduate-award-sipga','',['res','ml','py','writ'],2,{warn:'You must stay enrolled for the whole attachment'}],
+['i18','I','LASIGE Summer of Research (Univ. of Lisbon)','Portugal','','R','Depends on project','Undergrad or 1st-yr MSc; final-year students OK','Watch for the 2027 call; rank up to 5 projects','Medium','https://summer-research.lasige.di.fc.ul.pt/','2027 dates not out yet',['py','ml','res'],3],
+['i19','I','imec student internship / thesis (AI hardware, edge)','Belgium (Leuven)','','R','imec allowance on many postings for non-Belgian students','Must stay enrolled + university-signed placement agreement','Filter postings for “Bachelor internship”; email the listed supervisor','High','https://www.imec-int.com/en/work-at-imec/master-thesis-internship','Many topics are master\'s-level; min ~3 months',['hdl','cmp','arch','py','sem'],2,{warn:'You must stay enrolled, with a placement agreement signed by your university'}],
+['i20','I','EDGX embedded AI internship (knowledge distillation, M.2 accelerators)','Belgium','','R','Not stated: confirm','Bachelor\'s CS/AI students','Ask about start dates','Medium','','Unverified: no posting link yet',['cmp','pt','tfl','emb'],3],
+['i21','I','TU Wien CD Lab for Embedded Machine Learning','Austria','','R','Negotiate','Lab says it looks for Bachelor, Master and PhD students','Email the PI with your edge-ML results','High','https://tuwien.at/en/cdl/eml','Check the lab is still funded (listed 2019–2026)',['cmp','tfl','emb','pt','fpga'],3],
+['i22','I','FZI / KIT ITIV: Edge AI and neuromorphic computing','Germany','','R','Negotiate','Advertised role needs a master\'s','Ask about visiting-student / Hiwi options','Medium','','Unverified: no link yet',['emb','ml','arch','cmp'],3,{warn:'The advertised role needs a master\'s'}],
+['i23','I','TU Delft Embedded AI Lab','Netherlands','','R','Negotiate','','Email the PI','Medium','','Unverified: no link yet',['emb','cmp','ml','cpp'],3],
+['i24','I','KU Leuven embedded systems / computer architecture groups','Belgium','','R','Negotiate','','Email the PI','Medium','','Unverified: no link yet',['arch','hdl','emb','cpp'],3],
+['i25','I','KIT TECO (OpenEarable wearable AI)','Germany','','R','Part-time student assistant','Not confirmed for visiting undergrads','Email','Low','','Unverified: no link yet',['emb','ml','py','hci'],3],
+['i26','I','Tampere Univ. Autonomous Mobile Machines: AI fellowships','Finland','','R','Check','Python, C++, ROS2, deep learning','Check the fellowship call','Low','','Unverified. Robotics-oriented',['ros','py','cpp','ml'],3],
+['i27','I','EMBL undergraduate internships (computational groups)','DE/FR/IT/ES/UK','','R','Group-dependent; may be unpaid','Informatics/engineering students welcome','Email computational group leaders','Low','','Unverified. Accept only if funded',['py','data','bio','stat','ml'],2],
+['i28','I','Saarland Univ. HCI research internship','Germany','','R','Check','Enrolled throughout','Watch for 2027 openings','Low','','Unverified',['hci','py','stat'],2],
+['i29','I','CaCTüS (Tübingen AI & cognition)','Germany','','R','Fully funded 3 months','Enrolled or recently graduated; LMIC applicants encouraged','Next round ~Nov 2027','Low','https://www.projects.tuebingen.mpg.de/','2027 cohort already selected',['ml','py','res'],1,{closed:'Closed for 2027'}],
+['i30','I','CISPA summer internship','Germany','','R','~EUR 2,600/month','Must stay enrolled','Closed 30 Nov 2026','Low','','Unverified',['cpp','py','res'],1,{closed:'Closed for 2027'}],
+['i31','I','Graphcore hardware summer internship','UK (Bristol)','','R','~GBP 2,500/month','','Closed 29 Nov 2026','Low','','Unverified',['hdl','arch','cpp'],1,{closed:'Closed for 2027'}],
+['m1','M','EPFL MSc + Excellence Fellowship (Sep 2027)','Switzerland','2026-12-15','C','Fellowship: tuition + living','Bachelor\'s in progress OK','Apply online','Medium','https://www.epfl.ch/education/master/admission/how-to-apply/','Letters by 31 Jan',['res','ref','math','arch','eng'],1],
+['m2','M','SSI2 Semiconductor Chips EMJM (2027)','EU (FI/NO/HU)','2027-01-10','C','Erasmus Mundus scholarship','','Apply online','Medium','https://www.usn.no/english/academics/semiconductor-chips-integration-and-innovation/joint-international-master-in-semiconductor-chips-integration-and-innovation','',['sem','hdl','arch','eng'],2],
+['m3','M','EMSSE Smart Systems EMJM (2027)','EU','2027-02-15','E','Erasmus Mundus scholarship','','Apply online','Medium','https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en','',['emb','hdl','res','eng'],2],
+['m4','M','EMINENT Embedded Intelligence EMJM (2027)','EU (DE/FR/PT/LT/GR)','2027-03-01','C','EUR 1,400/month','','Apply online','Medium','https://www.careershelpdesk.com/eminent-erasmus-mundus-scholarship/','',['emb','ml','cmp','eng'],2],
+['m5','M','ETH MSc + ESOP (2028)','Switzerland','2027-11-30','E','ESOP: tuition + living','','Apply','Low','https://ethz.ch','',['math','arch','res','ref','eng'],1],
+['m6','M','TU Delft MSc + Justus & Louise van Effen (2028)','Netherlands','2027-12-01','E','Tuition + living','','Apply','Low','https://www.tudelft.nl','',['emb','arch','ref','eng'],1],
+['m7','M','EPFL MSc + Excellence Fellowship (2028)','Switzerland','2027-12-15','E','Tuition + living','','Apply','Medium','https://www.epfl.ch/education/master/admission/how-to-apply/','',['res','ref','math','arch','eng'],1],
+['m8','M','Aalto MSc + Excellence Scholarship (2028)','Finland','2028-01-05','E','Tuition waiver','','Apply','Medium','https://www.aalto.fi','',['ml','emb','res','eng'],2],
+['m9','M','SSI2 Semiconductor Chips EMJM (2028)','EU (FI/NO/HU)','2028-01-10','E','Erasmus Mundus scholarship','','Apply','High','https://www.usn.no/english/academics/semiconductor-chips-integration-and-innovation/joint-international-master-in-semiconductor-chips-integration-and-innovation','',['sem','hdl','arch','eng'],2],
+['m10','M','KTH MSc + KTH Scholarship (2028)','Sweden','2028-01-15','E','Tuition','','Apply','Low','https://www.kth.se','',['emb','arch','res','eng'],2],
+['m11','M','EMSSE Smart Systems EMJM (2028)','EU','2028-02-15','E','Erasmus Mundus scholarship','','Apply','High','https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en','',['emb','hdl','res','eng'],2],
+['m12','M','EMINENT Embedded Intelligence EMJM (2028)','EU','2028-03-01','E','EUR 1,400/month','','Apply','High','https://www.careershelpdesk.com/eminent-erasmus-mundus-scholarship/','',['emb','ml','cmp','eng'],2],
+['m13','M','TU/e MSc Embedded Systems (Edge Intelligence)','Netherlands','','R','TU/e Excellence Scholarship','','Check the scholarship deadline (~1 Jan)','Medium','https://www.tue.nl','',['emb','cmp','res','eng'],2],
+['m14','M','Other Erasmus Mundus programmes','EU','','R','Erasmus Mundus scholarship','','Browse the catalogue for your field','Medium','https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en','',['res','eng','writ'],2],
+['p1','P','NUS Computing PhD, Aug 2027 (+ PGF)','Singapore','2026-12-15','C','Research scholarship / PGF','Bachelor\'s in progress OK','Apply online','Medium','https://www.comp.nus.edu.sg/graduate/','',['res','pub','ml','ref','writ'],2],
+['p2','P','NUS CDE (ECE) PhD, Aug 2027','Singapore','2027-01-15','C','Research scholarship / PGF','','Apply online','Medium','https://cde.nus.edu.sg/graduate/graduate-programmes-by-research/how-to-apply/','',['res','pub','arch','ref','writ'],2],
+['p3','P','NTU CCDS PhD/MEng, Aug 2027','Singapore','2027-01-31','C','NTU Research Scholarship','','Apply online','Medium','https://www.ntu.edu.sg','',['res','ml','pub','ref','writ'],2],
+['p4','P','CUHK CSE MPhil/PhD (round 3)','Hong Kong','2027-03-31','E','Postgraduate studentship','','Apply online','Medium','https://eng.cuhk.edu.hk/study/rpg/phd-els/scholarships/','',['res','pub','ref','writ'],2],
+['p5','P','PolyU COMP PhD/MPhil','Hong Kong','2027-05-31','E','Studentship','','Apply online','Low','https://www.polyu.edu.hk','',['res','ref','writ'],3],
+['p6','P','SINGA, Jan 2028 intake','Singapore','2027-06-01','C','Full PhD award, bond-free','Provisional results OK','Apply','High','https://www.a-star.edu.sg/scholarships/home/apply-now','Jan hosts may be A*STAR/NTU only',['res','pub','ref','writ'],2],
+['p7','P','NTU PhD, Jan 2028 intake','Singapore','2027-07-31','E','NTU Research Scholarship','','Apply','Medium','https://www.ntu.edu.sg','',['res','ml','pub','ref','writ'],2],
+['p8','P','NUS CDE PhD, Jan 2028 intake (+ PGF)','Singapore','2027-08-01','E','Research scholarship / PGF','','Apply','High','https://cde.nus.edu.sg/graduate/graduate-programmes-by-research/how-to-apply/','',['res','pub','arch','ref','writ'],2],
+['p9','P','ELLIS PhD programme','EU','2027-10-31','E','Via host lab','','Apply','Medium','https://ellis.eu','',['ml','math','pub','res','ref'],1],
+['p10','P','Hong Kong PhD Fellowship 2028/29','Hong Kong','2027-12-01','E','Up to ~HK$1.8m over the PhD','Bachelor\'s OK','RGC portal + university','High','https://www.rgc.edu.hk/hkphd','Plus HKU Presidential / CUHK VC scholarships',['pub','res','ref','writ'],1],
+['p11','P','SINGA, Aug 2028 intake','Singapore','2027-12-01','E','Full PhD award','','Apply','High','https://www.a-star.edu.sg/scholarships/home/apply-now','',['res','pub','ref','writ'],2],
+['p12','P','NUS Computing PhD, Aug 2028 (+ PGF)','Singapore','2027-12-15','E','Research scholarship / PGF','','Apply','High','https://www.comp.nus.edu.sg/graduate/','',['res','pub','ml','ref','writ'],2],
+['p13','P','NUS CDE (ECE) PhD, Aug 2028','Singapore','2028-01-15','E','Research scholarship / PGF','','Apply','High','https://cde.nus.edu.sg/graduate/graduate-programmes-by-research/how-to-apply/','',['res','pub','arch','ref','writ'],2],
+['p14','P','NTU CCDS PhD, Aug 2028','Singapore','2028-01-31','E','NTU Research Scholarship','','Apply','High','https://www.ntu.edu.sg','',['res','ml','pub','ref','writ'],2],
+['p15','P','HKU / CityU / HKUST MPhil-PhD (rolling)','Hong Kong','','R','Studentship','','Apply after a PI agrees to supervise','Medium','https://gradsch.hku.hk/hkpfs','',['res','pub','ref'],2],
+['p16','P',"SUTD PhD + President's Graduate Fellowship",'Singapore','','R','Tuition + stipend','All nationalities','Check intake dates','Medium','https://www.sutd.edu.sg','',['res','ref','writ'],3],
+['s1','S','Stipendium Hungaricum 2027/28','Hungary','2027-01-15','E','Tuition + stipend + housing','Quota per partner country (e.g. about 20 a year for Sri Lanka)','Apply on the Hungarian portal and through your country\'s partner ministry','Medium','https://stipendiumhungaricum.hu/partners/','',['eng','writ'],3],
+['s2','S','DAAD Study Scholarship: STEM (2028)','Germany','2027-09-03','E','EUR 992/month','For a tuition-free German master\'s','Apply','High','https://www2.daad.de/deutschland/stipendium/datenbank/en/21148-stipendiendatenbank/?detail=57742130','',['writ','ref','eng','res'],2],
+['s3','S',"Commonwealth Master's Scholarship (2028)",'UK','2027-10-20','E','Full','Commonwealth low/middle-income countries; 2:1 equivalent','Apply through your country\'s nominating agency (~Sep), then CSC','Medium','https://cscuk.fcdo.gov.uk/masters','Development-themed angle helps',['writ','ref','eng'],1],
+['s4','S','Eiffel Excellence (university internal deadline)','France','2027-11-15','E','Monthly allowance','Nominated by a French university','Apply to a French master\'s and ask to be nominated','Medium','https://www.campusfrance.org','',['ref','eng','writ'],2],
+['s5','S','Gates Cambridge (2028)','UK','2027-12-08','E','Full cost','Not UK citizens','Apply with the Cambridge course','Medium','https://www.gatescambridge.org/apply/timeline/','Some courses early Jan',['writ','ref','res','pub'],1],
+['s6','S','Oxford / Clarendon (2028)','UK','2028-01-07','E','Fees + living','Automatic with course application','Apply by the course deadline','Low','https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon/applicants','',['res','ref','writ','eng'],1],
+['s7','S','Stipendium Hungaricum 2028/29','Hungary','2028-01-15','E','Tuition + stipend + housing','Quota per partner country; check your country still takes part','Hungarian portal + your partner ministry','Medium','https://stipendiumhungaricum.hu/partners/','',['eng','writ'],3],
+['s8','S','Chevening','UK','','R','Full','Needs 2,800 hours of work experience','Applications usually close in early November','Low','https://www.chevening.org/scholarship/who-can-apply/work-experience/','',['writ','ref','lead','eng'],1,{needWork:1}],
+['s9','S','Swedish Institute (SISGP)','Sweden','','R','Full','Needs 3,000 hours of work experience','Round usually in Feb','Low','https://si.se','',['writ','ref','lead','eng'],1,{needWork:1}],
+['s10','S','IET Postgraduate Research Awards','UK','','R','Up to ~GBP 10,000','Only during a UK PhD/EngD','~Apr each year','Low','https://www.theiet.org/impact-society/awards-scholarships/iet-postgraduate-research-awards/','',['res','pub'],2,{needPhd:1}]
+];
+const BASE=R.map(([id,t,n,r,d,ds,f,e,a,p,u,no,k,sel,x])=>Object.assign({id,t,n,r,d,ds,f,e,a,p,u,no,k:k.map(nameOf),sel,starter:1},x||{}));
+const STS=['Not started','Shortlisted','Preparing','Submitted','Interview','Offer','Rejected','Skipped'];
+const BOARD=['Shortlisted','Preparing','Submitted','Interview','Offer','Rejected'];
+const REGIONS=['Anywhere','Europe','UK','North America','Singapore','Hong Kong','Japan / Korea / Taiwan','Australia / NZ','Middle East','India','Africa','Latin America'];
+
+/* ---------- state ---------- */
+const DEF={profile:{name:'',cv:'',gpa:'',scale:'4',grad:'',country:'',eng:'',focus:'',work:'',keywords:[],types:['F','I','M','P','S'],regions:['Anywhere'],starter:true,skills:{},tips:{},ready:false,ai:null,dates:[],kit:{}},status:{},ai:{},added:[]};
+const clone=o=>JSON.parse(JSON.stringify(o));
+function convSkills(sk){const out={};Object.entries(sk||{}).forEach(([k,v])=>{if(typeof v==='number'){if(SK[k])out[keyOf(SK[k][0])]={n:SK[k][0],l:v}}else if(v&&v.n)out[k]={n:String(v.n),l:+v.l||0}});return out}
+function migrate(raw){
+ const p=Object.assign(clone(DEF.profile),raw||{});
+ if(raw&&raw.inferred){p.skills={};p.gpa='';p.grad='';p.country='';p.focus='';p.ready=!!(p.cv&&p.cv.trim())}
+ else if(raw&&!('ready' in raw))p.ready=!!((raw.cv&&raw.cv.trim())||raw.gpa);
+ delete p.inferred;
+ p.skills=convSkills(p.skills);
+ ['dates','keywords','types','regions'].forEach(k=>{if(!Array.isArray(p[k]))p[k]=clone(DEF.profile[k])});
+ if(!p.tips)p.tips={};if(!p.kit)p.kit={};
+ return p;
+}
+const migAdded=l=>(Array.isArray(l)?l:[]).map(o=>Object.assign({},o,{k:(o.k||[]).map(nameOf)}));
+let S=clone(DEF);
+const LS='oppfinder.v1';
+try{const l=JSON.parse(localStorage.getItem(LS)||'null');if(l){S.status=l.status||{};S.ai=l.ai||{};S.added=migAdded(l.added);S.profile=migrate(l.profile)}}catch(e){}
+let ui={type:'all',src:'all',q:'',sort:'deadline',hide:true};
+const O=()=>(S.profile.starter?BASE:[]).concat(S.added||[]);
+const byId=id=>O().find(o=>o.id===id)||(S.added||[]).find(o=>o.id===id);
+
+/* ---------- dates ---------- */
+const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const pd=s=>{if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s))return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const daysTo=s=>{const d=pd(s);return d?Math.round((d-today)/864e5):null};
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtD=s=>{const d=pd(s);return d?`${d.getDate()} ${MON[d.getMonth()]}`:'Rolling'};
+const fmtDY=s=>{const d=pd(s);return d?`${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`:'Rolling'};
+
+/* ---------- skills: read from the CV, matched to what each opportunity asks for ---------- */
+let _cvS=null,_cvL='';
+const cvLow=()=>{if(S.profile.cv!==_cvS){_cvS=S.profile.cv||'';_cvL=_cvS.toLowerCase()}return _cvL};
+function lvN(name){
+ const k=keyOf(name),s=S.profile.skills[k];if(s)return s.l;
+ const t=TAX[k];if(t&&t.re)return t.re.test(S.profile.cv||'')?1:0;
+ return k.length>2&&cvLow().includes(k)?1:0;
+}
+function setLv(name,l){S.profile.skills[keyOf(name)]={n:String(name),l:+l}}
+const howOf=name=>{const k=keyOf(name);return(TAX[k]&&TAX[k].how)||S.profile.tips[k]||''};
+
+/* ---------- assessment ---------- */
+const isDeg=o=>!!(o.deg||['M','P','S'].includes(o.t));
+const isShort=o=>!isDeg(o);
+function g4(){const g=parseFloat(String(S.profile.gpa).replace(',','.'));if(!g)return null;const sc=+S.profile.scale||4;return sc===4?g:Math.round(g/sc*400)/100}
+const stOf=o=>S.status[o.id]||'Not started';
+function assess(o){
+ const st=stOf(o),dd=daysTo(o.d),block=[],warn=[];
+ if(o.closed)block.push(o.closed);else if(dd!==null&&dd<0)block.push('Deadline passed');
+ const g=g4();
+ if(o.gpa&&g&&g<o.gpa)block.push(`Needs GPA ${o.gpa}/4; yours is about ${g}`);
+ if(o.needWork){const w=parseFloat(S.profile.work)||0;if(w<(o.n.startsWith('Chevening')?2800:3000))block.push('Needs more work experience')}
+ if(o.needPhd)block.push('Only once you are in a UK PhD');
+ if(o.warn)warn.push(o.warn);
+ const ks=o.k||[];let w=0,h=0;const miss=[],weak=[];
+ ks.forEach((k,i)=>{const core=i<3,wt=core?2:1,l=lvN(k);w+=wt;h+=wt*(l>=2?1:l===1?.6:0);if(l===0)miss.push(k);else if(core&&l===1)weak.push(k)});
+ const cov=w?h/w:.5;
+ const gf=g?Math.min(1.25,Math.max(.6,.7+(g-3)*.5)):1;
+ let rule=Math.max(1,Math.min(80,Math.round([0,4,10,25,35][o.sel||2]*(.35+1.65*cov)*gf)));
+ const ai=S.ai[o.id];const hasAI=!!(ai&&typeof ai.chance==='number');
+ let ch=hasAI?Math.max(0,Math.min(100,Math.round(ai.chance))):rule;
+ const fit=Math.round(Math.min(100,cov*100*gf));
+ if(block.length){ch=0;rule=0}
+ const score=block.length?0:isDeg(o)&&!hasAI?fit:ch;
+ return{st,dd,block,warn,miss,weak,cov,ch,rule,fit,score,ai:hasAI,have:ks.length-miss.length,need:ks.length};
+}
+const band=c=>c===0?'Not open to you now':c<8?'Long shot':c<20?'Reach':c<40?'Possible':'Strong';
+const PW={High:3,Medium:2,Low:1};
+const isOpen=(o,a)=>!a.block.length&&!['Skipped','Rejected','Offer','Submitted','Interview'].includes(a.st);
+
+/* ---------- storage ---------- */
+let db=null,base='',loaded=false;const timers={};
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function setSave(t){$('#saveState').textContent=t}
+function save(part,key){
+ lsSave();
+ if(!db||!loaded)return;
+ const k=part+(key||'');clearTimeout(timers[k]);
+ timers[k]=setTimeout(async()=>{
+  try{
+   if(part==='ai'){const v=S.ai[key];const ref=db.doc(`${base}/lists/ai/${key}`);if(v)await ref.set(Object.assign({id:key},v));else await ref.delete()}
+   else if(part==='profile')await db.doc(`${base}/profile`).set(S.profile);
+   else if(part==='status')await db.doc(`${base}/status`).set({map:S.status});
+   else if(part==='added')await db.doc(`${base}/added`).set({list:S.added});
+   setSave('Saved to your account');
+  }catch(e){setSave('Saved in this browser only')}
+ },700);
+}
+const withT=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+async function connect(){
+ const c=window.claude;if(!c||!c.use)return;
+ try{
+  const [d,u]=await Promise.all([c.use('db'),c.use('user')]);
+  if(!d||!u)return;
+  const id=await u.id();if(!id)return;
+  db=d;base=`data/users/${id}`;setSave('Loading your data…');
+  const [p,s,a,ai]=await withT(Promise.all([db.doc(base+'/profile').get(),db.doc(base+'/status').get(),db.doc(base+'/added').get(),db.collection(base+'/lists/ai').get()]),10000);
+  if(p.exists){S.profile=migrate(p.data());ui.step=S.profile.cv?'review':'upload'}
+  if(s.exists)S.status=Object.assign({},s.data().map||{});
+  if(a.exists)S.added=migAdded(a.data().list);
+  if(ai&&ai.docs&&ai.docs.length){S.ai={};ai.docs.forEach(x=>{const v=x.data();if(v&&v.id)S.ai[v.id]=Object.assign({},v)})}
+  loaded=true;lsSave();setSave('Saved to your account');
+  renderAll();
+ }catch(e){db=null;setSave('Saved in this browser only')}
+}
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg,pct,stay){
+ const t=$('#toast');clearTimeout(toastT);
+ if(!msg){t.hidden=true;return}
+ t.hidden=false;$('#toastT').textContent=msg;$('#toastBar').hidden=pct==null;$('#toastB').style.width=(pct||0)+'%';
+ if(!stay)toastT=setTimeout(()=>{t.hidden=true},pct==null?5000:4000);
+}
+
+/* ---------- Claude ---------- */
+let sampleP=null,sampleReady=false,canSearch=false,busy=false;
+function getSample(){if(!sampleP)sampleP=(window.claude&&window.claude.use)?window.claude.use('sample').catch(()=>null):Promise.resolve(null);return sampleP}
+function aiErr(e){const c=e&&e.code;toast(c==='rate_limited'?'Claude is busy or you have reached a usage limit. Try again in a few minutes.':c==='not_granted'?'Claude was not allowed to run on this page.':'Claude could not answer this time. Try again.')}
+const lvW=['none','some','strong'];
+function profileJSON(){
+ const P=S.profile,sk={};Object.values(P.skills).filter(s=>s.l>0).slice(0,40).forEach(s=>{sk[s.n]=lvW[s.l]});
+ return JSON.stringify({gpaOutOf4:g4(),gpaAsWritten:P.gpa?`${P.gpa}/${P.scale}`:null,graduation:P.grad||null,citizenship:P.country||null,englishTest:P.eng||'none yet',workExperienceHours:P.work||null,researchFocus:P.focus||null,interests:P.keywords,skills:sk,today:iso(today)});
+}
+const cvForAI=()=>(S.profile.cv||'').slice(0,14000)||'(No CV text given: judge from the profile only and say so.)';
+const oppJSON=o=>({id:o.id,name:o.n,type:T[o.t],region:o.r,deadline:o.d||'rolling',funding:o.f,eligibility:o.e,notes:o.no,skillsWanted:o.k||[]});
+const strs=(a,n)=>(Array.isArray(a)?a:[]).map(x=>typeof x==='string'?x:String(x&&(x.name||x.text)||'')).filter(Boolean).slice(0,n);
+const clamp=v=>Math.max(0,Math.min(100,Math.round(+v||0)));
+const CTX=()=>`Student profile (JSON):\n${profileJSON()}\n\nCV text:\n"""\n${cvForAI()}\n"""`;
+const AGENTS={
+ elig:{role:'You are the eligibility checker for international research programmes. Judge only the formal rules: citizenship, enrolment status during the programme, graduation timing, year of study, minimum GPA, degree level, work experience and nomination requirements. Do not judge quality or fit. Answer "unclear" when the rules depend on something the CV does not say.',
+  ask:'"id", "eligible": "yes"|"no"|"unclear", "reason": one sentence naming the rule that decides it'},
+ rel:{role:'You are the relevance matcher. Judge only how well this student\'s research interests, projects and skills match what the programme or lab works on and asks for. Ignore eligibility and competition. 100 means their background is squarely what the programme wants; 50 means adjacent; 20 means a stretch.',
+  ask:'"id", "relevance": integer 0-100, "matched": up to 3 short things in the CV that fit it, "gaps": up to 4 short names of skills or experience it wants that the CV lacks'},
+ adm:{role:'You are an experienced admissions reviewer for research programmes. Assume the student is eligible and estimate the probability of an offer if they submit a solid application, given how many people apply. Be candid and calibrated: top funded summer research programmes often admit 1–5% of applicants; lab RA roles reached by emailing a PI depend mostly on fit and timing.',
+  ask:'"id", "chance": integer 0-100, "why": one sentence naming what decides it, "tip": one concrete action that would most raise the chance'}
+};
+async function runAgent(s,key,opps,extra){
+ const A=AGENTS[key];
+ const prompt=`${A.role}\n\n${CTX()}\n\nOpportunities (JSON):\n${JSON.stringify(opps.map(oppJSON))}\n${extra||''}\nReturn JSON only: an array with one object per opportunity: {${A.ask}}.`;
+ let r=await s.json(prompt,{modelTier:'default'});
+ if(r&&!Array.isArray(r)&&Array.isArray(r.results))r=r.results;
+ return Array.isArray(r)?r:[];
+}
+function combine(prev,e,r,a){
+ const out=Object.assign({},prev||{},{at:Date.now(),agents:Object.assign({},(prev&&prev.agents)||{})});
+ if(e){out.agents.elig={eligible:String(e.eligible||'unclear'),reason:String(e.reason||'')};out.eligible=out.agents.elig.eligible}
+ if(r){out.agents.rel={relevance:clamp(r.relevance),matched:strs(r.matched,3),gaps:strs(r.gaps,4)};out.gaps=out.agents.rel.gaps}
+ if(a){out.agents.adm={chance:clamp(a.chance),why:String(a.why||''),tip:String(a.tip||'')};out.why=out.agents.adm.why;out.tip=out.agents.adm.tip}
+ const E=out.agents.elig,Rl=out.agents.rel,Ad=out.agents.adm;
+ if(Ad){let c=Ad.chance;if(Rl&&Rl.relevance<40)c=Math.round(c*(.5+Rl.relevance/80));if(E&&E.eligible==='no')c=0;out.chance=c}
+ else if(E&&E.eligible==='no')out.chance=0;
+ return out;
+}
+async function aiOne(id){
+ const s=await getSample();if(!s)return;const o=byId(id);if(!o)return;
+ const b=$('#dAI');if(b)b.disabled=true;
+ toast('Eligibility, relevance and admissions agents are working…',20,true);
+ const extra=`How to apply: ${o.a||''}${isDeg(o)?GRADX:''}`;
+ const res=await Promise.allSettled(['elig','rel','adm'].map(k=>runAgent(s,k,[o],extra)));
+ const [E,Rl,Ad]=res.map(x=>x.status==='fulfilled'?(x.value.find(y=>y&&y.id===o.id)||x.value[0]||null):null);
+ if(!E&&!Rl&&!Ad){aiErr(res[0].reason);if(b)b.disabled=false;return}
+ const n=combine(S.ai[id],E,Rl,Ad);
+ toast('Coach agent is turning the verdicts into a plan…',70,true);
+ const prompt=`You are a coach for a student applying to research programmes. Three specialist agents have assessed this application. Use their verdicts and the CV to say what to do. Do not change their numbers.\n\n${CTX()}\n\nOpportunity (JSON):\n${JSON.stringify(oppJSON(o))}\n${extra}\n\nAgent verdicts (JSON):\n${JSON.stringify(n.agents)}\n\nReturn JSON only: {"verdict": two sentences: should they apply, and what decides it, "strengths": up to 4 short points from the CV that help, "gaps": up to 5 objects {"name": short skill or credential, "how": one sentence on how to get it before the deadline}, "tip": the single most useful next step, "hook": one sentence the student could open a cover letter or an email to a PI with, using a real detail from the CV${isDeg(o)?', "sop": two sentences: the angle their statement of purpose should take for this programme, built on real CV details, "labs": up to 3 research groups or professors there whose work matches, from your knowledge (the student will verify)':''}}.`;
+ try{
+  const x=await s.json(prompt,{modelTier:'default'})||{};
+  n.verdict=String(x.verdict||'');n.strengths=strs(x.strengths,5);
+  n.gapsHow=(Array.isArray(x.gaps)?x.gaps:[]).filter(g=>g&&typeof g==='object').map(g=>({name:String(g.name||''),how:String(g.how||'')})).slice(0,6);
+  if(x.tip)n.tip=String(x.tip);n.hook=String(x.hook||'');n.sop=String(x.sop||'');n.labs=strs(x.labs,3);n.deep=true;
+  toast('The agents\' check is ready.',100);
+ }catch(e){aiErr(e)}
+ S.ai[id]=n;save('ai',id);renderAll();
+}
+function reqNames(){const m={};O().forEach(o=>(o.k||[]).forEach(n=>{const k=keyOf(n);if(k&&!m[k])m[k]=n}));return Object.values(m)}
+async function aiCV(){
+ const s=await getSample();if(!s)return;
+ if(!S.profile.cv.trim()){toast('Upload or paste your CV first.');return}
+ busy=true;renderCTA();toast('Claude is reading your CV…',null,true);
+ const req=reqNames().slice(0,120);
+ const prompt=`Read this CV of a student or recent graduate applying for research internships, fellowships, master's and PhDs. They may be in any field.\n\nCV:\n"""\n${cvForAI()}\n"""\n\nSkill names that opportunities ask for (JSON): ${JSON.stringify(req)}\n\nReturn JSON only: {"name": first name or null, "gpa": the overall GPA/CGPA number as written or null, "gpaScale": the scale it is out of (4, 4.2, 4.3, 5, 10 or 100) or null, "graduation": "YYYY-MM" expected or actual, or null, "citizenship": country or null, "english": English test and score, or null, "workHours": rough hours of full-time work after graduation (0 if none), "focus": short research focus in their own field, "keywords": 3 to 6 short search keywords for opportunities that suit their field and interests, "starterRelevant": true if their field is computing, electronics or engineering, else false, "skills": up to 30 objects {"name": a specific skill, tool, method or language in their own field, as a reviewer would name it, "level": 1 (coursework or one project) or 2 (substantial, repeated or shown by results)}, "rated": an object giving every listed opportunity skill name a level 0 (no evidence), 1 or 2, "highlights": up to 5 strongest points for research applications, "weak": up to 5 things a reviewer would see as missing or weak, "fixes": up to 5 concrete edits to the CV itself}.`;
+ try{
+  const x=await s.json(prompt,{modelTier:'default'})||{};
+  const P=S.profile;
+  (Array.isArray(x.skills)?x.skills:[]).slice(0,30).forEach(k=>{if(k&&k.name&&[1,2].includes(+k.level))setLv(String(k.name).slice(0,60),+k.level)});
+  if(x.rated&&typeof x.rated==='object')Object.entries(x.rated).forEach(([n,v])=>{if([0,1,2].includes(+v)&&!(+v===0&&P.skills[keyOf(n)]))setLv(n,+v)});
+  if(x.name&&!P.name)P.name=String(x.name).slice(0,40);
+  if(x.gpa&&!isNaN(+x.gpa)){P.gpa=String(+x.gpa);if([4,4.2,4.3,5,10,100].includes(+x.gpaScale))P.scale=String(+x.gpaScale)}
+  if(/^\d{4}-\d{2}$/.test(x.graduation||''))P.grad=x.graduation;
+  if(x.citizenship&&!P.country)P.country=String(x.citizenship);
+  if(x.english&&!P.eng)P.eng=String(x.english);
+  if(x.workHours!=null&&!P.work)P.work=String(+x.workHours||0);
+  if(x.focus)P.focus=String(x.focus);
+  P.suggest=strs(x.keywords,6).map(k=>k.slice(0,50));
+  if(typeof x.starterRelevant==='boolean'&&!P.ai)P.starter=x.starterRelevant;
+  P.ai={highlights:strs(x.highlights,5),weak:strs(x.weak,5),fixes:strs(x.fixes,5)};
+  save('profile');toast(`Claude has read your CV: ${mySkills().length} skills${P.gpa?', GPA '+P.gpa:''}. Chances now use it. Check the details in My CV.`);
+ }catch(e){aiErr(e)}
+ busy=false;renderAll();
+}
+/* Rate opportunity skills the CV hasn't been checked against yet (after a search adds new ones). */
+async function rateNew(){
+ const s=await getSample();if(!s||!S.profile.cv.trim())return;
+ const todo=reqNames().filter(n=>!S.profile.skills[keyOf(n)]&&!TAX[keyOf(n)]).slice(0,80);
+ if(!todo.length)return;
+ toast('Checking your CV against the skills these opportunities ask for…',null,true);
+ try{
+  const x=await s.json(`For each skill name below, rate the evidence for it in this CV: 0 (none), 1 (coursework or one project), 2 (substantial, repeated or shown by results). Count close equivalents (a named tool covers its general skill).\n\nCV:\n"""\n${cvForAI()}\n"""\n\nSkill names (JSON): ${JSON.stringify(todo)}\n\nReturn JSON only: an object mapping each given name to 0, 1 or 2.`,{modelTier:'default'})||{};
+  Object.entries(x).forEach(([n,v])=>{if([0,1,2].includes(+v))setLv(n,+v)});save('profile');
+ }catch(e){}
+}
+/* Build the person's own list from their keywords. Only keywords, types and regions are searched, never the CV. */
+async function webFind(kindLabel,types,q,regs,extraNote){
+ const s=await getSample();if(!s)return[];
+ const prompt=`Today is ${iso(today)}. Search the web for ${kindLabel} about: ${q}. Region: ${regs}. They must accept international applicants who are final-year bachelor's students or recent graduates, and the next deadline must be after today, or the intake rolling. Prefer official university, institute or funder pages. ${extraNote||''}Leave out these, already listed: ${O().map(o=>o.n).slice(0,120).join('; ')}.\nReturn JSON only: an array of up to 10 objects {"name","type": one of ${types.map(t=>'"'+T[t]+'"').join(', ')},"region": country,"deadline": "YYYY-MM-DD" or "" if rolling or not announced,"funding": what it pays or covers,"eligibility": one line,"url": the official page,"why": one line on what the work or programme is,"skills": up to 6 short names of skills it asks for, most important first,"selectivity": 1 (very selective) to 4 (direct contact with a lab)}.`;
+ let r=await s.json(prompt,{modelTier:'default',webSearch:canSearch});
+ if(r&&!Array.isArray(r)&&Array.isArray(r.results))r=r.results;
+ return(Array.isArray(r)?r:[]).map(x=>({n:String(x.name||'').slice(0,160),t:types.includes(typeOf(x.type))?typeOf(x.type):types[0],r:String(x.region||''),d:/^\d{4}-\d{2}-\d{2}$/.test(x.deadline||'')?x.deadline:'',f:String(x.funding||''),e:String(x.eligibility||''),u:safeUrl(x.url),why:String(x.why||''),k:strs(x.skills,6).map(k=>k.slice(0,60)),sel:[1,2,3,4].includes(+x.selectivity)?+x.selectivity:2})).filter(x=>x.n);
+}
+const KIND={F:'funded fellowships and summer research programmes',I:'research internships and research assistant roles',M:"fully or mostly funded master's programmes",P:'funded PhD positions and programmes',S:"scholarships that fund a master's or PhD"};
+async function exploreSearch(qIn){
+ const q=(qIn||$('#sq').value).trim();if(!q){toast('Type a topic first, or tap one of the suggestions.');$('#sq').focus();return}
+ $('#sq').value=q;
+ if(!sampleReady){toast('Searching needs Claude: open this page on claude.ai while signed in. You can still browse the starter list.');return}
+ if(busy)return;busy=true;renderCTA();$('#sGo').disabled=true;$('#sGo').textContent='Searching…';
+ const ty=$('#sty').value,reg=$('#sreg').value;
+ const all=ty==='any'?['F','I','M','P','S']:ty==='short'?['F','I']:ty==='grad'?['M','P','S']:[ty];
+ const groups=[all.filter(t=>'FI'.includes(t)),all.filter(t=>'MPS'.includes(t))].filter(g=>g.length);
+ toast(`Claude is searching the web for “${q}”. This takes about a minute.`,20,true);
+ const res=await Promise.allSettled(groups.map(g=>webFind(g.map(t=>KIND[t]).join(', '),g,q,reg,g.includes('P')?'Include specific advertised PhD positions where you find them. ':'')));
+ let added=0;const seen=new Set(O().map(o=>keyOf(o.n)));
+ res.forEach(r=>{if(r.status==='fulfilled')r.value.forEach(x=>{if(seen.has(keyOf(x.n)))return;seen.add(keyOf(x.n));addOpp(x,`Search: ${q}`,true,q);added++})});
+ busy=false;$('#sGo').disabled=false;$('#sGo').textContent='Search';
+ if(!res.some(r=>r.status==='fulfilled')){aiErr(res[0]&&res[0].reason);renderAll();return}
+ if(!S.profile.keywords.some(k=>keyOf(k)===keyOf(q))){S.profile.keywords.push(q.slice(0,60));save('profile')}
+ save('added');
+ if(added){ui.src=q;ui.type='all';ui.q='';$('#q').value=''}
+ renderAll();
+ const L=$('#listH');if(L&&added)L.scrollIntoView({behavior:'smooth',block:'start'});
+ toast(added?`Found ${added} opportunities for “${q}”.${canSearch?'':' Web search isn\'t available here, so these come from Claude\'s memory: check every link.'} ${hasCV()?'Press “Check my chances” to score them.':'Upload your CV to see your own chances.'}`:'Nothing new found. Try a broader topic or another region.',added?100:null);
+ if(added&&hasCV()){await rateNew();renderAll()}
+}
+const GRADX='\nThese are degrees and scholarships: judge research fit with the programme and its labs, and admission from the profile alone; statements of purpose and letters weigh heavily.';
+async function aiAll(kind){
+ const s=await getSample();if(!s||busy)return;
+ if(!hasCV()){toast('Upload your CV first, so the agents have something to read.');return}
+ const src=kind==='grad'?O().filter(isDeg):viewList();
+ const list=src.filter(o=>isOpen(o,assess(o))).slice(0,48);
+ if(!list.length){toast('Nothing open to check here. Search for a topic first.');return}
+ busy=true;renderCTA();let done=0,fails=0;
+ const batches=[];[list.filter(isShort),list.filter(isDeg)].forEach(g=>{for(let i=0;i<g.length;i+=8)batches.push(g.slice(i,i+8))});
+ for(const part of batches){
+  const grad=isDeg(part[0]);
+  toast(`3 agents are reading your CV against ${list.length} opportunities: ${done} done…`,Math.round(done/list.length*100),true);
+  const res=await Promise.allSettled(['elig','rel','adm'].map(k=>runAgent(s,k,part,grad?GRADX:'')));
+  const [E,Rl,Ad]=res.map(x=>x.status==='fulfilled'?x.value:null);
+  const err=res.find(x=>x.status==='rejected');
+  if(!E&&!Rl&&!Ad){aiErr(err&&err.reason);busy=false;renderAll();return}
+  if(err)fails++;
+  const pick=(arr,id)=>arr&&arr.find(x=>x&&x.id===id);
+  part.forEach(o=>{const e=pick(E,o.id),r=pick(Rl,o.id),a=pick(Ad,o.id);if(e||r||a){S.ai[o.id]=combine(S.ai[o.id],e,r,a);save('ai',o.id)}});
+  done+=part.length;renderAll();
+ }
+ busy=false;renderAll();
+ toast(`Done: the agents checked ${done} opportunities${fails?' (one agent missed a batch; run it again to fill the gaps)':''}. Open any card for each agent's verdict.`,100);
+}
+async function aiPlan(){
+ const s=await getSample();if(!s)return;const pre=$('#plan');
+ const g=gaps().slice(0,8).map(x=>`${x.n} (asked for by ${x.c} open opportunities, e.g. ${x.ops.slice(0,3).join('; ')})`);
+ const ds=(S.profile.dates||[]).filter(m=>daysTo(m.d)>=0).map(m=>`${m.d}: ${m.t}`).join('\n')||'none given';
+ const next=O().filter(o=>{const a=assess(o);return isOpen(o,a)&&a.dd!==null&&a.dd>=0&&a.dd<200}).sort((a,b)=>a.d<b.d?-1:1).slice(0,10).map(o=>`${o.d}: ${o.n}`).join('\n');
+ const prompt=`Write a realistic 12-week learning and application plan for this student, starting this week.\nProfile: ${profileJSON()}\n\nTop skill gaps, most important first:\n${g.join('\n')}\n\nThe student's own dates:\n${ds}\n\nUpcoming deadlines:\n${next}\n\nWrite plain text, no markdown symbols. For each week: one line "Week N (dates)" then 2–3 short lines of concrete tasks, each with a named free resource and a visible output (a project, a result, a draft). Keep the load light around exams and deadlines. End with three lines on which applications to prioritise and why.`;
+ $('#planBtn').disabled=true;pre.hidden=false;pre.textContent='Claude is writing your plan…';
+ try{const r=await s(prompt,{modelTier:'default',onText:({text})=>{pre.textContent=text}});pre.textContent=r.text;if(r.truncated)toast('The plan was cut short; ask again for the rest.')}
+ catch(e){aiErr(e);pre.hidden=true}
+ $('#planBtn').disabled=false;
+}
+async function aiTip(name){
+ const s=await getSample();if(!s)return;
+ toast(`Asking Claude how to learn ${name}…`,null,true);
+ try{
+  const x=await s.json(`A ${S.profile.focus||'university'} student wants to learn "${name}" within a few weeks to strengthen research applications. Return JSON only: {"how": one or two sentences naming a specific free resource and a small project that proves the skill}.`,{modelTier:'default'})||{};
+  if(x.how){S.profile.tips[keyOf(name)]=String(x.how).slice(0,400);save('profile');renderAll();toast('Added.')}
+ }catch(e){aiErr(e)}
+}
+let found=[];
+function addOpp(x,src,quiet,q){
+ const id='x'+Date.now().toString(36)+Math.floor(Math.random()*1e4);
+ S.added.push({id,t:x.t,n:x.n,r:x.r||'',d:x.d||'',ds:x.d?'E':'R',f:x.f||'',e:x.e||'',a:'Check the official page',p:'Medium',u:x.u||'',no:(x.why?x.why+' · ':'')+src,k:(x.k&&x.k.length?x.k:[]),sel:x.sel||2,user:1,src,q:q||''});
+ if(!quiet){save('added');renderAll()}return id;
+}
+
+/* ---------- gaps (opportunity-based) ---------- */
+function gaps(){
+ const m={};
+ O().forEach(o=>{
+  const a=assess(o);if(a.block.length)return;if(!isOpen(o,a)&&a.st!=='Shortlisted')return;
+  const pw=(PW[o.p]||1)*(a.st==='Shortlisted'||a.st==='Preparing'?2:1),mult=isDeg(o)?1:1.5;
+  (o.k||[]).forEach((n,i)=>{
+   const need=i<3?2:1,l=lvN(n);if(l>=need)return;
+   const k=keyOf(n);const e=m[k]||(m[k]={k,n,s:0,c:0,ops:[]});
+   e.s+=pw*(i<3?2:1)*(l===0?1:.5)*mult;e.c++;if(e.ops.length<6)e.ops.push(o.n);
+  });
+ });
+ return Object.values(m).sort((a,b)=>b.s-a.s);
+}
+
+/* ---------- pieces ---------- */
+const starBtn=(o,a)=>`<button class="star" data-star="${esc(o.id)}" aria-pressed="${a.st==='Shortlisted'}" aria-label="Shortlist ${esc(o.n)}" title="Shortlist">${STAR}</button>`;
+const tpill=o=>`<span class="tp t${o.t}">${esc(T[o.t])}</span>`;
+const bandC=(o,a)=>{const v=a.score,d=isDeg(o)&&!a.ai;return d?(v>=70?'bG':v>=45?'bO':v>=25?'bR':'bL'):(v>=40?'bG':v>=20?'bO':v>=8?'bR':'bL')};
+function dueHTML(o,a){
+ if(!o.d)return`<span class="due">Rolling · apply any time</span>`;
+ const soon=a.dd>=0&&a.dd<=30;
+ return`<span class="due${soon?' soon':''}">${a.dd<0?'Closed '+fmtD(o.d):`Due ${fmtD(o.d)} · ${a.dd===0?'today':a.dd===1?'tomorrow':a.dd+' days'}`}${o.ds==='E'?' (est.)':''}</span>`;
+}
+function chanceHTML(o,a){
+ if(a.block.length)return`<div class="chance blk"><span>${esc(a.block[0])}</span></div>`;
+ if(!hasCV()&&!a.ai)return`<div class="odds"><span><b>Typical odds</b> · ${esc(ODDS[o.sel||2])}</span></div>`;
+ const deg=isDeg(o),v=a.score;
+ return`<div class="chance ${bandC(o,a)}"><div class="meter"><i style="width:${Math.max(3,v)}%"></i></div><span>${deg&&!a.ai?`<b>Fit ${v}%</b> · statements and letters decide`:`<b>${v}%</b> ${deg?'profile chance':esc(band(v))}${a.ai?' · 3 agents':''}`}</span></div>`;
+}
+function missHTML(a){
+ const m=a.miss.slice(0,2);
+ if(!m.length&&!a.warn.length)return a.need?`<div class="miss">Your CV shows all ${a.need} skills it asks for</div>`:'';
+ return`<div class="miss">${m.length?`Missing: <b>${esc(m.join(', '))}</b>${a.miss.length>2?` +${a.miss.length-2}`:''}`:''}${a.warn.length?`${m.length?'<br>':''}Check: ${esc(a.warn[0])}`:''}</div>`;
+}
+function cardHTML(o){
+ const a=assess(o);
+ return`<div class="card t${o.t}" data-open="${esc(o.id)}" tabindex="0" role="button" aria-label="${esc(o.n)}">
+ <div class="ctop"><div>${tpill(o)}<span class="kind">${esc(o.r)}</span></div>${starBtn(o,a)}</div>
+ <h3>${esc(o.n)}</h3>${dueHTML(o,a)}${isDeg(o)&&o.f?`<div class="fund">${esc(o.f)}</div>`:''}${chanceHTML(o,a)}${missHTML(a)}${o.src?`<div class="src">${esc(o.src)}</div>`:''}</div>`;
+}
+function rowHTML(o){
+ const a=assess(o);
+ return`<div class="row" data-open="${esc(o.id)}" tabindex="0" role="button" aria-label="${esc(o.n)}">
+ <div><div class="nm">${esc(o.n)}</div><div class="sub">${tpill(o)}<span>${esc(o.r)}${o.f?' · '+esc(o.f):''}</span></div></div>
+ ${dueHTML(o,a)}${chanceHTML(o,a)}${starBtn(o,a)}</div>`;
+}
+const segHTML=n=>`<div class="seg" role="group" aria-label="Your level in ${esc(n)}">${['None','Some','Strong'].map((w,i)=>`<button type="button" data-skn="${esc(n)}" data-l="${i}" aria-pressed="${lvN(n)===i}">${w}</button>`).join('')}</div>`;
+const regOpts=sel=>REGIONS.map(r=>`<option${r===sel?' selected':''}>${esc(r)}</option>`).join('');
+
+/* ---------- views ---------- */
+const PF=[['name','First name','text'],['gpa','GPA / CGPA','gpa'],['grad','Graduation (expected)','month'],['country','Citizenship','text'],['eng','English test','text','e.g. IELTS 7.0, or none yet'],['work','Full-time work after graduating (hours)','number'],['focus','Research interests','full','In your own words']];
+function fieldsHTML(pre){
+ const P=S.profile;
+ return PF.map(([k,l,t,ph])=>t==='gpa'?`<div><label for="${pre}gpa">${l}</label><div class="gpa"><input id="${pre}gpa" data-pf="gpa" inputmode="decimal" value="${esc(P.gpa)}"><select id="${pre}scale" data-pf="scale" aria-label="GPA scale">${['4','4.2','4.3','5','10','100'].map(s=>`<option value="${s}"${P.scale===s?' selected':''}>out of ${s}</option>`).join('')}</select></div></div>`
+  :`<div class="${t==='full'?'full':''}"><label for="${pre+k}">${l}</label><input id="${pre+k}" data-pf="${k}" type="${t==='month'?'month':t==='number'?'number':'text'}" ${ph?`placeholder="${esc(ph)}"`:''} value="${esc(P[k])}"></div>`).join('');
+}
+const kwChips=()=>S.profile.keywords.map((k,i)=>`<span class="kwc">${esc(k)}<button type="button" data-delkw="${i}" aria-label="Remove ${esc(k)}">×</button></span>`).join('');
+function skillRows(list){return list.map(s=>`<div><span>${esc(s.n)}</span>${segHTML(s.n)}<button class="rm" data-rmsk="${esc(keyOf(s.n))}" aria-label="Remove ${esc(s.n)}">×</button></div>`).join('')}
+const mySkills=()=>Object.values(S.profile.skills).filter(s=>s.l>0).sort((a,b)=>b.l-a.l||a.n.localeCompare(b.n));
+const hasCV=()=>!!(S.profile.cv&&S.profile.cv.trim())||Object.values(S.profile.skills).some(s=>s.l>0);
+const ODDS=['','very selective: often 1–5% of applicants get in','selective: roughly 5–15% get in','moderately selective: roughly 15–35% get in','depends mostly on fit: you contact a lab directly'];
+const baseRate=o=>[0,4,10,25,35][o.sel||2];
+function sourcesHTML(){
+ const qs=srcQueries();
+ return`<label class="toggle"><input type="checkbox" data-starter="1" ${S.profile.starter?'checked':''}> Show the starter list (about 80 opportunities in computing, electronics and edge AI)</label>
+ <h3 style="margin:16px 0 6px">Your searches</h3>${qs.length?qs.map(([q,n])=>`<div class="srcrow"><span>${esc(q)} <span class="muted small">· ${n}</span></span><button class="link" data-rmq="${esc(q)}">Remove</button></div>`).join(''):'<p class="small muted" style="margin:0">None yet. Search from the Explore page.</p>'}
+ <p class="small muted" style="margin-top:10px">Removing a search drops its results from your list, except ones you've starred or given a status.</p>`;
+}
+function srcQueries(){const m=new Map();(S.added||[]).forEach(o=>{if(o.q)m.set(o.q,(m.get(o.q)||0)+1)});return[...m.entries()].reverse()}
+function renderCTA(){
+ const box=$('#cta');if(!box)return;
+ const b=$('#aiAll');
+ if(!sampleReady||!hasCV()){box.hidden=true;return}
+ const vl=viewList().filter(o=>isOpen(o,assess(o)));
+ box.hidden=!vl.length&&!busy;b.disabled=busy||!vl.length;
+ const unscored=vl.filter(o=>!S.ai[o.id]).length;
+ if(busy){$('#ctaT').textContent='Claude is working…';$('#ctaS').textContent='Cards update as each step comes back. Keep this page open.';b.textContent='Working…';return}
+ const n=Math.min(vl.length,48);
+ $('#ctaT').textContent=unscored?`Check your chances on the ${n} opportunities shown`:`The agents have checked all ${vl.length} shown`;
+ $('#ctaS').textContent=`An eligibility agent, a relevance agent and an admissions agent each read your CV against every one. Uses your own Claude account: about ${(()=>{const l=vl.slice(0,48);return(Math.ceil(l.filter(isShort).length/8)+Math.ceil(l.filter(isDeg).length/8))*3})()} requests.`;
+ b.textContent=unscored?'Check my chances':'Check again';
+}
+const TRY=['machine learning','climate science','public health','robotics','economics','neuroscience','renewable energy','marine biology'];
+function renderExplore(){
+ const P=S.profile;
+ const sug=(P.suggest||[]).filter(k=>!srcQueries().some(([q])=>keyOf(q)===keyOf(k)));
+ $('#try').innerHTML=`<span>${sug.length?'Suggested from your CV:':'Try:'}</span>`+(sug.length?sug:TRY).slice(0,6).map(k=>`<button type="button" data-try="${esc(k)}">${esc(k)}</button>`).join('');
+ const sk=mySkills().length;
+ $('#cvLine').innerHTML=hasCV()?`<span><b>Chances use your CV</b>${P.name?' · '+esc(P.name):''}${P.gpa?` · GPA ${esc(P.gpa)}/${esc(P.scale)}`:''} · ${sk} skills</span><button class="cta" type="button" id="cvUp">Update CV</button><a class="btn ghost" href="#profile" style="background:transparent;color:var(--onbrand);border-color:rgba(255,255,255,.35)">Check profile</a>`
+  :`<span><b>No CV yet.</b> You'll see typical odds for each opportunity. Upload your CV, or drop it here, to see your own chances.</span><button class="cta" type="button" id="cvUp">Upload CV</button>`;
+}
+const TYPES=[['all','All types'],['short','Internships, RAs & fellowships'],['grad',"Master's, PhDs & scholarships"]];
+function viewList(){
+ const q=ui.q.toLowerCase();
+ let l=O();
+ if(ui.src==='starter')l=l.filter(o=>o.starter);else if(ui.src==='mine')l=l.filter(o=>o.user&&!o.q);else if(ui.src!=='all')l=l.filter(o=>o.q===ui.src);
+ if(ui.type==='short')l=l.filter(isShort);else if(ui.type==='grad')l=l.filter(isDeg);
+ if(q)l=l.filter(o=>[o.n,o.r,o.f,o.e,o.no,T[o.t],(o.k||[]).join(' ')].join(' ').toLowerCase().includes(q));
+ if(ui.hide)l=l.filter(o=>{const a=assess(o);return!a.block.length&&a.st!=='Skipped'});
+ return l;
+}
+function rankOf(o,a){return hasCV()||a.ai?(isDeg(o)&&!a.ai?a.fit/4:a.score):baseRate(o)}
+function renderList(){
+ const qs=srcQueries();
+ if(ui.src!=='all'&&ui.src!=='starter'&&ui.src!=='mine'&&!qs.some(([q])=>q===ui.src))ui.src='all';
+ if(ui.src==='starter'&&!S.profile.starter)ui.src='all';
+ const mine=(S.added||[]).filter(o=>!o.q).length;
+ const srcs=[['all','Everything',O().length],...qs.map(([q,n])=>[q,q,n]),...(S.profile.starter?[['starter','Starter list',BASE.length]]:[]),...(mine?[['mine','Added by me',mine]]:[])];
+ $('#srcs').innerHTML=srcs.map(([v,l,n])=>`<button type="button" class="chip" data-src="${esc(v)}" aria-pressed="${ui.src===v}">${esc(l)}<span class="c">${n}</span></button>`).join('');
+ $('#types').innerHTML=TYPES.map(([t,l])=>`<button type="button" class="chip" data-t="${t}" aria-pressed="${ui.type===t}">${l}</button>`).join('');
+ const l=viewList();const A=new Map(l.map(o=>[o.id,assess(o)]));
+ const dk=o=>o.d||'9999';
+ l.sort(ui.sort==='chance'?(a,b)=>rankOf(b,A.get(b.id))-rankOf(a,A.get(a.id)):(a,b)=>dk(a)<dk(b)?-1:dk(a)>dk(b)?1:rankOf(b,A.get(b.id))-rankOf(a,A.get(a.id)));
+ $('#listH').textContent=ui.src==='all'?'Your list':ui.src==='starter'?'Starter list':ui.src==='mine'?'Added by me':`Results for “${ui.src}”`;
+ $('#listN').textContent=`${l.length} shown`;
+ if(!O().length){$('#list').innerHTML=`<div class="empty" style="margin-top:16px">Your list is empty. Search for a topic above to fill it.</div>`;renderCTA();return}
+ if(!l.length){$('#list').innerHTML=`<div class="empty" style="margin-top:16px">Nothing matches. Clear the filter, show closed ones, or search for a new topic above.</div>`;renderCTA();return}
+ if(ui.sort==='chance'){$('#list').innerHTML=`<div class="bucket"><div class="listgrid">${l.map(cardHTML).join('')}</div></div>`;renderCTA();return}
+ const B=[['Due in the next 30 days',a=>a.dd!==null&&a.dd>=0&&a.dd<=30],['In 1 to 3 months',a=>a.dd>30&&a.dd<=92],['Later',a=>a.dd>92],['Rolling or date not announced',a=>a.dd===null&&!a.block.length],['Closed or not open to you',()=>true]];
+ const used=new Set();
+ $('#list').innerHTML=B.map(([h,f])=>{const r=l.filter(o=>!used.has(o.id)&&f(A.get(o.id)));r.forEach(o=>used.add(o.id));return r.length?`<div class="bucket"><h3>${h} · ${r.length}</h3><div class="listgrid">${r.map(cardHTML).join('')}</div></div>`:''}).join('');
+ renderCTA();
+}
+function renderHome(){
+ renderExplore();renderList();
+ const P=S.profile;
+ const ag=O().map(o=>[o,assess(o)]).filter(([o,a])=>!a.block.length&&a.st!=='Skipped'&&a.st!=='Rejected'&&a.dd!==null&&a.dd>=0&&a.dd<=120&&(a.st!=='Not started'||o.p==='High'||o.user)).map(([o,a])=>({id:o.id,d:o.d,dd:a.dd,t:o.n,s:`${T[o.t]}${a.st!=='Not started'?' · '+a.st:''}`}))
+  .concat((P.dates||[]).map(m=>({d:m.d,dd:daysTo(m.d),t:m.t,s:'Your date',me:1})).filter(x=>x.dd!==null&&x.dd>=0&&x.dd<=120))
+  .sort((a,b)=>a.dd-b.dd).slice(0,8);
+ $('#agenda').innerHTML=ag.length?ag.map(x=>{const d=pd(x.d);return`<div class="ag${x.me?' me':''}" ${x.id?`data-open="${esc(x.id)}" tabindex="0" role="button"`:''}><div class="d${x.dd<=30&&!x.me?' soon':''}"><b>${d.getDate()}</b><span>${MON[d.getMonth()]}</span></div><div><div class="t">${esc(x.t)}</div><div class="s">${esc(x.s)} · ${x.dd===0?'today':x.dd+' days'}</div></div></div>`}).join(''):'<p class="muted" style="padding:12px 0;margin:0">Nothing due in the next four months. Star opportunities to track them here.</p>';
+ const gs=hasCV()?gaps().slice(0,4):[],mx=gs[0]?gs[0].s:1;
+ $('#skmini').innerHTML=!hasCV()?'<p class="muted" style="margin:0">Upload your CV to see which skills would open the most doors.</p>':gs.length?gs.map(x=>`<div><b>${esc(x.n)}</b><span class="small muted">Asked for by ${x.c} open opportunities</span><div class="bar"><i style="width:${Math.round(x.s/mx*100)}%"></i></div></div>`).join(''):'<p class="muted" style="margin:0">No gaps on the open opportunities.</p>';
+}
+function renderBoard(){
+ const cols=BOARD.map(st=>[st,O().filter(o=>stOf(o)===st)]);
+ $('#nApps').textContent=cols.reduce((s,[,l])=>s+l.length,0);
+ $('#board').innerHTML=cols.map(([st,l])=>`<div class="col"><h3>${st}<span class="muted">${l.length}</span></h3>${l.sort((a,b)=>(a.d||'9999')<(b.d||'9999')?-1:1).map(cardHTML).join('')||`<p class="small muted" style="padding:0 6px">${st==='Shortlisted'?'Star an opportunity to add it here.':'Change a card\'s status to move it here.'}</p>`}</div>`).join('');
+}
+function renderSkills(){
+ const g=hasCV()?gaps():[],mx=g[0]?g[0].s:1;
+ $('#skList').innerHTML=g.length?g.slice(0,30).map((x,i)=>{const how=howOf(x.n);return`<div class="skrow${i<3?' top':''}"><div><h3>${esc(x.n)}</h3><div class="small muted">Asked for by ${x.c} open or shortlisted opportunities</div><div class="bar"><i style="width:${Math.max(4,Math.round(x.s/mx*100))}%"></i></div></div>${segHTML(x.n)}
+  <div class="how">${how?`<b>How:</b> ${esc(how)}`:(sampleReady?`<button class="link" data-tip="${esc(x.n)}">How do I learn this?</button>`:'')}</div><div class="for">For: ${esc(x.ops.slice(0,4).join('; '))}${x.c>4?` and ${x.c-4} more`:''}</div></div>`}).join(''):(hasCV()?'<p class="muted" style="padding:20px;margin:0">No gaps on your open opportunities. Search for more to raise the bar.</p>':'<p class="muted" style="padding:20px;margin:0">Upload your CV in My CV and this fills with the skills your opportunities ask for that your CV doesn\'t show yet.</p>');
+ const ag={};Object.entries(S.ai).forEach(([id,v])=>{if(!byId(id))return;(v.gaps||[]).forEach(n=>{const k=keyOf(n);(ag[k]=ag[k]||{n,c:0}).c++})});
+ const al=Object.values(ag).sort((a,b)=>b.c-a.c).slice(0,14);
+ $('#aiGaps').innerHTML=al.length?`<div class="sech sec"><h2>The relevance agent also flagged</h2><span class="small muted">Gaps it found between your CV and each opportunity, with how many mention each</span></div><div class="pchips">${al.map(x=>`<span class="pchip">${esc(x.n)} · ${x.c}</span>`).join('')}</div>`:'';
+}
+function renderProfile(){
+ const inPf=$('#pf').contains(document.activeElement),inLook=$('#lookP').contains(document.activeElement);
+ if(!inPf)$('#pf').innerHTML=fieldsHTML('p');
+ if(!inLook||document.activeElement.type==='checkbox')$('#lookP').innerHTML=sourcesHTML();
+ const ms=mySkills();
+ $('#skMine').innerHTML=skillRows(ms)||'<p class="muted" style="margin:0">No skills yet. Upload your CV and Claude will list them, or add your own.</p>';
+ if(document.activeElement!==$('#cvText'))$('#cvText').value=S.profile.cv||'';
+ $('#cvLen').textContent=S.profile.cv?`· ${S.profile.cv.length.toLocaleString()} characters`:'· empty';
+ $('#cvAI').disabled=!sampleReady||!S.profile.cv;
+ const a=S.profile.ai;
+ $('#cvOut').innerHTML=a?`<div class="ai"><h4>Strongest points</h4><ul>${a.highlights.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h4>What a reviewer will see as missing</h4><ul>${a.weak.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${a.fixes&&a.fixes.length?`<h4>Edits to make to the CV</h4><ul>${a.fixes.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`:`<p class="muted">${S.profile.cv?'Claude hasn\'t read this CV yet.':'No CV yet. Upload one to fill in your profile.'}</p>`;
+ const ds=(S.profile.dates||[]).slice().sort((a,b)=>a.d<b.d?-1:1);
+ $('#dateList').innerHTML=ds.map(m=>`<div class="dr"><span>${esc(fmtDY(m.d))}</span><span>${esc(m.t)}</span><button class="link" data-deld="${esc(m.id)}">Remove</button></div>`).join('')||'<p class="small muted">No dates yet.</p>';
+ $('#themeSel').value=themePref;
+}
+function foundCard(x,i,attr){const u=safeUrl(x.u);const have=O().some(o=>keyOf(o.n)===keyOf(x.n));return`<div class="card t${x.t}" style="cursor:default"><div>${tpill(x)} <span class="kind">${esc(x.r)}</span></div><h3>${esc(x.n)}</h3><span class="due">${x.d?'Due '+esc(fmtDY(x.d)):'Rolling or not announced'}</span>${x.f?`<span class="fund">${esc(x.f)}</span>`:''}<span class="small">${esc(x.e)}</span><span class="small muted">${esc(x.why)}</span>${x.k.length?`<span class="small">Asks for: ${esc(x.k.join(', '))}</span>`:''}${u?`<a class="small" href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https:\/\/(www\.)?/,'').slice(0,50))}</a>`:'<span class="small muted">No official link given</span>'}<button ${attr}="${i}" ${have?'disabled':''}>${have?'In your list':'Add to the list'}</button></div>`}
+function renderFound(){}
+
+const GLOBE=`<svg class="globe" viewBox="0 0 400 290" role="img" aria-label="A globe with flight paths linking universities">
+ <ellipse cx="200" cy="272" rx="120" ry="12" fill="#000" opacity=".18"/>
+ <circle cx="200" cy="150" r="112" fill="#13838a"/>
+ <path d="M200 38a112 112 0 0 1 0 224" fill="#0c6a70"/>
+ <g fill="#3fd0b4" opacity=".9"><path d="M120 92c22-14 44-10 58 2 10 9 4 22-10 24-16 2-22 14-36 12-16-2-26-26-12-38z"/><path d="M222 84c20-8 50 0 62 16 8 12-6 20-20 16-12-4-20 8-32 4-14-4-24-28-10-36z"/><path d="M150 168c14-8 34-4 40 10 6 14-6 34-20 38-14 4-24-10-26-24-2-10-2-18 6-24z"/><path d="M246 160c16-4 34 6 36 20 2 16-14 26-28 22-14-4-24-36-8-42z"/></g>
+ <g fill="none" stroke="#f2fbf9" stroke-opacity=".28" stroke-width="1.5"><ellipse cx="200" cy="150" rx="112" ry="40"/><ellipse cx="200" cy="150" rx="50" ry="112"/><path d="M88 150h224M200 38v224"/></g>
+ <g fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"><path d="M150 186C150 90 250 60 262 112"/><path d="M150 186C200 230 290 220 262 176"/><path d="M150 186C90 150 100 70 140 98"/></g>
+ <g fill="#f2553a" stroke="#fff" stroke-width="2.5"><circle cx="150" cy="186" r="8"/><circle cx="262" cy="112" r="6"/><circle cx="262" cy="176" r="6"/><circle cx="140" cy="98" r="6"/></g>
+ <g transform="translate(276 26) rotate(12)"><path d="M0 22 44 6 88 22 44 38z" fill="#0b2a30"/><path d="M20 30v16c14 10 34 10 48 0V30L44 38z" fill="#0b2a30"/><path d="M44 22 78 30v18" stroke="#ffd23f" stroke-width="3" fill="none"/><circle cx="78" cy="50" r="4" fill="#ffd23f"/><path d="M0 22 44 6 88 22" stroke="#f2fbf9" stroke-opacity=".35" stroke-width="2" fill="none"/></g>
+</svg>`;
+
+/* ---------- master's & PhD ---------- */
+const KIT=[['sop','Statement of purpose drafted'],['rs','Research statement or proposal'],['cv','Academic CV, two pages'],['ref','Three referees briefed'],['eng','English test taken'],['tr','Transcripts and certificates ready'],['pub','Writing sample or preprint'],['pi','Supervisors contacted']];
+const GT=[['all','All'],['M',"Master's"],['P','PhD'],['S','Scholarships']];
+const EU=/\bEU\b|europe|switzerland|germany|netherlands|finland|sweden|france|hungary|austria|belgium|portugal|denmark|norway|italy|spain|ireland|poland|czech|estonia/i;
+function regOf(o){const r=o.r||'';return/singapore/i.test(r)?'Singapore':/hong kong/i.test(r)?'Hong Kong':/^uk\b|united kingdom|england|scotland|wales/i.test(r)?'UK':/japan|korea|taiwan/i.test(r)?'Japan / Korea / Taiwan':/usa|united states|canada|\bus\b/i.test(r)?'North America':/australia|zealand/i.test(r)?'Australia / NZ':/india/i.test(r)?'India':EU.test(r)?'Europe':'Other'}
+const funded=o=>/full|living|stipend|studentship|PGF|award|HK\$|\/month|fellowship|erasmus mundus|salary/i.test(o.f||'')&&!/^tuition( waiver)?$/i.test((o.f||'').trim());
+let G={t:'all',reg:'All regions',fund:false,hide:true,sort:'deadline'},gfound=[];
+function kitPct(){const k=S.profile.kit||{};return Math.round(KIT.filter(([id])=>k[id]).length/KIT.length*100)}
+function renderGrad(){
+ const all=O().filter(isDeg);
+ const regs=['All regions',...[...new Set(all.map(regOf))].sort()];
+ if(!regs.includes(G.reg))G.reg='All regions';
+ $('#gReg').innerHTML=regs.map(r=>`<option${r===G.reg?' selected':''}>${esc(r)}</option>`).join('');
+ $('#gTypes').innerHTML=GT.map(([t,l])=>`<button type="button" class="chip" data-gt="${t}" aria-pressed="${G.t===t}">${l}</button>`).join('');
+ let l=all.filter(o=>G.t==='all'||o.t===G.t);
+ if(G.reg!=='All regions')l=l.filter(o=>regOf(o)===G.reg);
+ if(G.fund)l=l.filter(funded);
+ const A=new Map(l.map(o=>[o.id,assess(o)]));
+ if(G.hide)l=l.filter(o=>!A.get(o.id).block.length&&A.get(o.id).st!=='Skipped');
+ const dk=o=>o.d||'9999';
+ l.sort(G.sort==='fit'?(a,b)=>A.get(b.id).score-A.get(a.id).score:(a,b)=>dk(a)<dk(b)?-1:dk(a)>dk(b)?1:A.get(b.id).score-A.get(a.id).score);
+ $('#gList').innerHTML=l.map(cardHTML).join('')||'<div class="empty" style="grid-column:1/-1">Nothing matches. Widen the filters, or find programmes with Claude on the right.</div>';
+ const open=all.filter(o=>isOpen(o,assess(o)));
+ const nx=open.filter(o=>o.d&&daysTo(o.d)>=0).sort((a,b)=>a.d<b.d?-1:1)[0];
+ $('#gStats').innerHTML=`<div><b>${open.length}</b><span>open to you</span></div><div><b>${nx?daysTo(nx.d)+'d':'–'}</b><span>${nx?'to '+esc(nx.n.split(/[,(]/)[0].trim().slice(0,28)):'no deadline soon'}</span></div><div><b>${kitPct()}%</b><span>kit ready</span></div>`;
+ const k=S.profile.kit||{};
+ $('#kit').innerHTML=KIT.map(([id,t])=>`<label><input type="checkbox" data-kit="${id}" ${k[id]?'checked':''}> ${t}</label>`).join('');
+ $('#kitPct').textContent=kitPct()+'%';$('#kitBar').style.width=kitPct()+'%';
+ $('#gFund').checked=G.fund;$('#gHide').checked=G.hide;$('#gSort').value=G.sort;
+}
+async function gradSearch(){
+ const q=$('#gq').value.trim();if(!q){toast('Type a field to search for first.');return}
+ const type=$('#gdt').value,t=TK[type]||'M';
+ $('#gGo').disabled=true;toast('Claude is searching for programmes. This can take a minute…',null,true);
+ try{gfound=await webFind(type==='Scholarship'?'scholarships that fully fund a master\'s or PhD':`fully or mostly funded ${type} programmes and positions`,[t],q,$('#gdr').value);toast(gfound.length?`${gfound.length} found.`:'Nothing new found. Try a broader field.');renderGFound()}catch(e){aiErr(e)}
+ $('#gGo').disabled=false;
+}
+function renderGFound(){$('#gfH').hidden=!gfound.length;$('#gFound').innerHTML=gfound.map((x,i)=>foundCard(x,i,'data-gadd')).join('')}
+
+/* ---------- theme: sun/moon icon at the top right. It sets data-ui-theme, so it never fights the host's data-theme. ---------- */
+const root=document.documentElement;let themePref='system';
+try{themePref=localStorage.getItem(LS+'.theme')||'system'}catch(e){}
+const sysDark=()=>!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+const effTheme=()=>themePref!=='system'?themePref:(root.getAttribute('data-theme')||(sysDark()?'dark':'light'));
+function applyTheme(){
+ if(themePref==='system')root.removeAttribute('data-ui-theme');else root.setAttribute('data-ui-theme',themePref);
+ const d=effTheme()==='dark',b=$('#themeBtn');b.innerHTML=d?SUN:MOON;const l=d?'Switch to light mode':'Switch to dark mode';b.setAttribute('aria-label',l);b.title=l;
+ const s=$('#themeSel');if(s)s.value=themePref;
+}
+function setTheme(p){themePref=p;try{localStorage.setItem(LS+'.theme',p)}catch(e){}applyTheme()}
+const themeMO=new MutationObserver(applyTheme);themeMO.observe(root,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia)matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
+
+/* ---------- drawer ---------- */
+let dId=null,lastF=null;
+function openD(id){if(!byId(id))return;lastF=document.activeElement;dId=id;renderD();$('#drawer').hidden=false;$('#scrim').hidden=false;document.body.classList.add('lock');$('#dClose').focus()}
+function closeD(){dId=null;$('#drawer').hidden=true;$('#scrim').hidden=true;document.body.classList.remove('lock');if(lastF&&document.body.contains(lastF))lastF.focus()}
+function renderD(){
+ if(!dId)return;const o=byId(dId);if(!o){closeD();return}
+ const a=assess(o),u=safeUrl(o.u),ai=S.ai[o.id],deg=isDeg(o),v=a.score;
+ const need=(o.k||[]).map((n,i)=>`<div><span>${esc(n)}${i<3?' <span class="small muted">· core</span>':''}</span>${segHTML(n)}</div>`).join('');
+ let aiH='';
+ if(ai){const g=ai.agents||{},E=g.elig,Rl=g.rel,Ad=g.adm;
+  const ag=(c,nm,val,txt)=>`<div class="agent ${c}"><div><b>${nm}</b><span>${val}</span></div>${txt?`<p>${txt}</p>`:''}</div>`;
+  aiH=`<div class="agents">${E?ag('aE','Eligibility agent',esc(E.eligible==='yes'?'Eligible':E.eligible==='no'?'Not eligible':'Unclear'),esc(E.reason)):''}${Rl?ag('aR',deg?'Research-fit agent':'Relevance agent',`${Rl.relevance}% match`,`${Rl.matched.length?'Fits: '+esc(Rl.matched.join('; '))+'. ':''}${Rl.gaps.length?'Missing: '+esc(Rl.gaps.join('; '))+'.':''}`):''}${Ad?ag('aA','Admissions agent',`${Ad.chance}% if eligible`,esc(Ad.why)):''}${!E&&!Rl&&!Ad&&ai.why?ag('aC','Claude',`${ai.chance}%`,esc(ai.why)):''}</div>`+
+  ((ai.verdict||ai.strengths&&ai.strengths.length||ai.gapsHow&&ai.gapsHow.length||ai.tip)?`<div class="ai" style="margin-top:12px">${ai.verdict?`<h4>Coach agent</h4><p>${esc(ai.verdict)}</p>`:''}`+
+  (ai.strengths&&ai.strengths.length?`<h4>What helps</h4><ul>${ai.strengths.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'')+
+  (ai.gapsHow&&ai.gapsHow.length?`<h4>What to add</h4><ul>${ai.gapsHow.map(x=>`<li><b>${esc(x.name)}</b>: ${esc(x.how)}</li>`).join('')}</ul>`:'')+
+  (ai.sop?`<h4>Statement of purpose angle</h4><p>${esc(ai.sop)}</p>`:'')+(ai.labs&&ai.labs.length?`<h4>Labs to look at (verify first)</h4><ul>${ai.labs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'')+
+  (ai.tip?`<h4>Do next</h4><p>${esc(ai.tip)}</p>`:'')+(ai.hook?`<h4>An opening line you could use</h4><p>${esc(ai.hook)}</p>`:'')+`</div>`:'')}
+ $('#drawer').innerHTML=`<div class="dtop t${o.t}"><div class="dh"><span>${tpill(o)} <span class="kind">· ${esc(o.r)}</span></span><button class="x" id="dClose" aria-label="Close">✕</button></div>
+ <h2 id="dTitle">${esc(o.n)}</h2>
+ <div class="acts">${u?`<a class="btn cta" href="${esc(u)}" target="_blank" rel="noopener">Open official page</a>`:'<span class="small muted" style="align-self:center">No official link yet</span>'}
+  ${starBtn(o,a).replace('class="star"','class="star" style="width:44px;min-height:44px"')}
+  <select id="dSt" aria-label="Status">${STS.map(s=>`<option${s===a.st?' selected':''}>${s}</option>`).join('')}</select></div></div><div class="dbody">
+ ${a.block.length?`<div class="notice"><b>Not open to you now:</b> ${esc(a.block.join('; '))}</div>`:''}
+ ${a.warn.length?`<div class="notice"><b>Check first:</b> ${esc(a.warn.join('; '))}</div>`:''}
+ <div class="dsec"><h3>${!hasCV()&&!a.ai?'Typical odds':deg&&!a.ai?'Profile fit':'Your chance'}</h3>
+  ${!hasCV()&&!a.ai?`<p>This one is ${esc(ODDS[o.sel||2])}. Upload your CV to see your own chance and what you'd need.</p><button class="cta" id="cvUp">Upload CV</button>`:a.block.length?'':`<div class="big ${bandC(o,a)}"><b>${v}%</b><span>${deg?'statements and letters decide':esc(band(v))}</span></div><div class="chance ${bandC(o,a)}" style="margin-top:8px"><div class="meter"><i style="width:${Math.max(3,v)}%"></i></div></div>`}
+  ${!hasCV()&&!a.ai?'':`<p class="small muted" style="margin-top:8px">${a.ai?`Combined from the three agents below: the admissions estimate, set to 0 if the eligibility agent says no and lowered when relevance is weak. The built-in rules say ${a.rule}%.`:`Built-in estimate: your CV shows ${a.have} of the ${a.need} skills it asks for${g4()?`, GPA about ${g4()}/4`:''}, and it is ${['','very selective','selective','moderately selective','open to direct contact'][o.sel||2]}.`}</p>`}
+  ${!hasCV()&&!a.ai?'':`<button id="dAI" class="ghost" ${sampleReady?'':'disabled'}>${ai&&ai.deep?'Run the agents again':'Run the agents + coach on this one'}</button>`}
+  ${aiH}</div>
+ <div class="dsec"><h3>Details</h3><dl class="facts">
+  <dt>Deadline</dt><dd>${o.d?fmtDY(o.d)+(o.ds==='E'?' (estimate: check the page)':' (confirmed)'):'Rolling / not announced'}</dd>
+  <dt>Funding</dt><dd>${esc(o.f||'–')}</dd>
+  <dt>Eligibility</dt><dd>${esc(o.e||'Not recorded: check the page')}</dd>
+  <dt>How to apply</dt><dd>${esc(o.a||'–')}</dd>
+  ${o.no?`<dt>Notes</dt><dd>${esc(o.no)}</dd>`:''}</dl></div>
+ <div class="dsec"><h3>Skills it asks for</h3><p class="small muted">Levels come from your CV. Correct any here and the chance updates.</p><div class="need">${need||'<p class="muted">None recorded.</p>'}</div></div>
+ ${o.user?`<div class="dsec"><button class="ghost" id="dDel">Remove from the list</button></div>`:''}</div>`;
+}
+
+/* ---------- route & render ---------- */
+const VIEWS=['home','grad','applications','skills','profile'];
+function route(){
+ const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+ VIEWS.forEach(x=>$('#v-'+x).classList.toggle('on',x===v));
+ $$('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ window.scrollTo(0,0);
+}
+function renderAll(){renderGrad();renderHome();renderBoard();renderSkills();renderProfile();if(found.length)renderFound();if(gfound.length)renderGFound();renderD()}
+
+/* ---------- files ---------- */
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const MAMMOTH='https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js';
+function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`)){res();return}const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function pdfText(file){
+ await loadScript(PDFJS+'pdf.min.js');await loadScript(PDFJS+'pdf.worker.min.js');
+ const L=window.pdfjsLib;L.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';
+ const doc=await withT(L.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,25000);
+ let t='';for(let p=1;p<=doc.numPages;p++){const pg=await doc.getPage(p);const c=await pg.getTextContent();t+=c.items.map(i=>i.str+(i.hasEOL?'\n':' ')).join('')+'\n\n'}
+ return t.replace(/[ \t]+\n/g,'\n').trim();
+}
+async function docxText(file){await loadScript(MAMMOTH);const r=await window.mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});return r.value.trim()}
+function detectLocal(){
+ const t=S.profile.cv||'';if(t.trim().length<80)return 0;let n=0;
+ SKK.forEach(k=>{const re=SK[k][1];const key=keyOf(SK[k][0]);if(re&&re.test(t)&&!S.profile.skills[key]){setLv(SK[k][0],1);n++}});
+ if(!S.profile.gpa){const m=t.match(/\b(?:c?gpa|cumulative gpa|grade point average)\b[^0-9]{0,20}([0-9]\.[0-9]{1,2})(?:\s*\/\s*([0-9.]+))?/i);if(m){S.profile.gpa=m[1];if(m[2]&&['4','4.2','4.3','5','10'].includes(m[2]))S.profile.scale=m[2]}}
+ return n;
+}
+async function useCV(text,label){
+ S.profile.cv=text;S.profile.ai=null;const n=detectLocal();save('profile');
+ renderAll();
+ toast(`${label}.${sampleReady?' Claude is reading it now…':` Found ${n} common skills.`}`);
+ if(sampleReady)aiCV();
+}
+async function handleFile(f){
+ if(!f)return;toast('Reading '+f.name+'…',null,true);
+ try{
+  const t=/\.pdf$/i.test(f.name)||f.type==='application/pdf'?await pdfText(f):/\.docx$/i.test(f.name)?await docxText(f):await f.text();
+  if(!t||t.trim().length<40)throw new Error('empty');
+  await useCV(t,'Read '+f.name);
+ }catch(err){toast('Could not read text from that file. A scanned PDF has no text in it: paste the text instead.')}
+}
+function addKw(inputId){const el=document.getElementById(inputId);if(!el)return;const v=el.value.split(',').map(s=>s.trim()).filter(Boolean);if(!v.length)return;v.forEach(k=>{if(!S.profile.keywords.some(x=>keyOf(x)===keyOf(k)))S.profile.keywords.push(k.slice(0,50))});el.value='';save('profile');renderAll();const n=document.getElementById(inputId);if(n)n.focus()}
+function addSkill(inputId){const el=document.getElementById(inputId);if(!el)return;const v=el.value.trim();if(!v)return;setLv(v.slice(0,60),1);el.value='';save('profile');renderAll();const n=document.getElementById(inputId);if(n)n.focus()}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const t=e.target;
+ const star=t.closest('[data-star]');if(star){const o=byId(star.dataset.star);const st=stOf(o);S.status[o.id]=st==='Shortlisted'?'Not started':'Shortlisted';save('status');renderAll();toast(S.status[o.id]==='Shortlisted'?'Added to your shortlist.':'Removed from your shortlist.');return}
+ const sk=t.closest('[data-skn]');if(sk){setLv(sk.dataset.skn,sk.dataset.l);save('profile');renderAll();return}
+ const rm=t.closest('[data-rmsk]');if(rm){const s=S.profile.skills[rm.dataset.rmsk];if(s)s.l=0;save('profile');renderAll();return}
+ const op=t.closest('[data-open]');if(op&&!t.closest('a,select,input')){openD(op.dataset.open);return}
+ const add=t.closest('[data-add]');if(add){const x=found[+add.dataset.add];if(x){addOpp(x,'Found with Claude');rateNew().then(renderAll);toast('Added to the list.');renderFound()}return}
+ const ga=t.closest('[data-gadd]');if(ga){const x=gfound[+ga.dataset.gadd];if(x){addOpp(x,'Found with Claude');rateNew().then(renderAll);toast('Added to your Master\'s & PhD list.');renderGFound()}return}
+ const dd=t.closest('[data-deld]');if(dd){S.profile.dates=S.profile.dates.filter(m=>m.id!==dd.dataset.deld);save('profile');renderAll();return}
+ const dk=t.closest('[data-delkw]');if(dk){S.profile.keywords.splice(+dk.dataset.delkw,1);save('profile');renderAll();return}
+ const ka=t.closest('[data-kwadd]');if(ka){addKw(ka.dataset.kwadd);return}
+ const sa=t.closest('[data-skadd]');if(sa){addSkill(sa.dataset.skadd);return}
+ const tip=t.closest('[data-tip]');if(tip){aiTip(tip.dataset.tip);return}
+ const c=t.closest('[data-t]');if(c&&c.classList.contains('chip')){ui.type=c.dataset.t;renderList();return}
+ const gt=t.closest('[data-gt]');if(gt){G.t=gt.dataset.gt;renderGrad();return}
+ const sr=t.closest('[data-src]');if(sr){ui.src=sr.dataset.src;renderList();return}
+ const tr=t.closest('[data-try]');if(tr){exploreSearch(tr.dataset.try);return}
+ const rq=t.closest('[data-rmq]');if(rq){const q=rq.dataset.rmq;S.added=S.added.filter(o=>o.q!==q||S.status[o.id]);save('added');S.profile.keywords=S.profile.keywords.filter(k=>k!==q);save('profile');renderAll();toast(`Removed “${q}”.`);return}
+ const b=t.closest('button');if(!b)return;
+ switch(b.id){
+  case 'themeBtn':setTheme(effTheme()==='dark'?'light':'dark');break;
+  case 'cvUp':case 'cvPick':$('#cvFile').click();break;
+  case 'aiAll':aiAll('short');break;
+  case 'gAI':aiAll('grad');break;
+  case 'gGo':gradSearch();break;
+  case 'cvAI':aiCV();break;
+  case 'planBtn':aiPlan();break;
+  case 'skAddGo':addSkill('skAdd');break;
+  case 'dClose':closeD();break;
+  case 'dAI':aiOne(dId);break;
+  case 'dDel':{const id=dId;S.added=S.added.filter(o=>o.id!==id);delete S.ai[id];save('added');save('ai',id);closeD();renderAll();break}
+  case 'ndAdd':{const d=$('#ndD').value,x=$('#ndT').value.trim();if(!d||!x){toast('Give the date and what happens.');break}S.profile.dates.push({id:'d'+Date.now(),d,t:x});$('#ndD').value='';$('#ndT').value='';save('profile');renderAll();break}
+  case 'ndPasteGo':{let n=0;$('#ndPaste').value.split('\n').forEach(l=>{const m=l.trim().match(/^(\d{4}-\d{2}-\d{2})\s+(.+)$/);if(m){S.profile.dates.push({id:'d'+Date.now()+n,d:m[1],t:m[2].slice(0,120)});n++}});$('#ndPaste').value='';save('profile');renderAll();toast(n?`Added ${n} dates.`:'No lines like “2027-05-17 Final exams start” found.');break}
+  case 'wipe':{
+   if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete everything';setTimeout(()=>{b.dataset.arm='';b.textContent='Delete my data'},5000);break}
+   const ids=Object.keys(S.ai);S=clone(DEF);found=[];gfound=[];ui.src='all';lsSave();
+   if(db&&loaded){['profile','status','added'].forEach(p=>db.doc(`${base}/${p}`).delete().catch(()=>{}));ids.forEach(id=>db.doc(`${base}/lists/ai/${id}`).delete().catch(()=>{}))}
+   location.hash='#home';renderAll();toast('Your data has been deleted.');break}
+ }
+});
+$('#scrim').addEventListener('click',closeD);
+document.addEventListener('keydown',e=>{
+ const t=e.target;
+ if(e.key==='Escape'&&dId){closeD();return}
+ if((e.key==='Enter'||e.key===' ')&&t.matches('[data-open]')){e.preventDefault();t.click();return}
+ if(e.key==='Enter'||(e.key===','&&t.dataset&&t.dataset.kwin)){
+  if(t.dataset&&t.dataset.kwin){e.preventDefault();addKw(t.id);return}
+  if(t.id==='skAdd'||t.id==='obSkAdd'){e.preventDefault();addSkill(t.id);return}
+  if(t.id==='dq'&&e.key==='Enter')discover();
+  if(t.id==='gq'&&e.key==='Enter')gradSearch();
+ }
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='dSt'){S.status[dId]=t.value;save('status');renderAll();return}
+ if(t.id==='cvFile'){handleFile(t.files[0]);t.value='';return}
+ if(t.id==='themeSel'){setTheme(t.value);return}
+ if(t.dataset.pf==='scale'){S.profile.scale=t.value;save('profile');renderAll();return}
+ if(t.dataset.ty){const P=S.profile;P.types=t.checked?[...new Set([...P.types,t.dataset.ty])]:P.types.filter(x=>x!==t.dataset.ty);save('profile');renderAll();return}
+ if(t.dataset.rg){const P=S.profile,r=t.dataset.rg;let l=t.checked?[...new Set([...P.regions,r])]:P.regions.filter(x=>x!==r);if(r!=='Anywhere'&&t.checked)l=l.filter(x=>x!=='Anywhere');if(r==='Anywhere'&&t.checked)l=['Anywhere'];if(!l.length)l=['Anywhere'];P.regions=l;save('profile');renderAll();return}
+ if(t.dataset.starter){S.profile.starter=t.checked;save('profile');renderAll();return}
+ if(t.dataset.kit){S.profile.kit=Object.assign({},S.profile.kit||{},{[t.dataset.kit]:t.checked});save('profile');renderGrad();return}
+ if(t.id==='gReg'){G.reg=t.value;renderGrad()}
+ if(t.id==='gSort'){G.sort=t.value;renderGrad()}
+ if(t.id==='gFund'){G.fund=t.checked;renderGrad()}
+ if(t.id==='gHide'){G.hide=t.checked;renderGrad()}
+});
+let pfT;
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.dataset.pf&&t.dataset.pf!=='scale'){S.profile[t.dataset.pf]=t.value;save('profile');clearTimeout(pfT);pfT=setTimeout(()=>{renderHome();renderGrad();renderSkills();renderD()},400);return}
+ if(t.id==='cvText'){S.profile.cv=t.value;clearTimeout(pfT);pfT=setTimeout(()=>{detectLocal();save('profile');renderAll()},700);return}
+ if(t.id==='q'){ui.q=t.value;renderList()}
+});
+$('#sort').addEventListener('change',e=>{ui.sort=e.target.value;renderList()});
+$('#hideClosed').addEventListener('change',e=>{ui.hide=e.target.checked;renderList()});
+$('#sf').addEventListener('submit',e=>{e.preventDefault();exploreSearch()});
+['dragenter','dragover'].forEach(x=>document.addEventListener(x,e=>{const d=e.target.closest&&e.target.closest('#cvLine');if(d){e.preventDefault();d.classList.add('over')}}));
+['dragleave','drop'].forEach(x=>document.addEventListener(x,e=>{const d=e.target.closest&&e.target.closest('#cvLine');if(d){e.preventDefault();d.classList.remove('over');if(x==='drop'&&e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0])}}));
+$('#addF').addEventListener('submit',e=>{e.preventDefault();const n=$('#aN').value.trim();if(!n)return;
+ addOpp({t:$('#aT').value,n,r:$('#aR').value.trim(),d:$('#aD').value,u:safeUrl($('#aU').value.trim()),e:'',f:'',k:$('#aE').value.split(',').map(s=>s.trim()).filter(Boolean).slice(0,6)},'Added by you');
+ e.target.reset();ui.src='all';rateNew().then(renderAll);toast(`Added “${n}” to your list.`)});
+addEventListener('hashchange',route);
+addEventListener('claude:export',e=>e.detail.setRows('#list',O().map(o=>{const a=assess(o);return{Deadline:o.d||'Rolling',Type:T[o.t],Opportunity:o.n,Region:o.r,Funding:o.f,Eligibility:o.e,'How to apply':o.a,Status:a.st,Chance:isDeg(o)&&!a.ai?`Fit ${a.fit}%`:a.block.length?a.block[0]:`${a.score}% ${band(a.score)}`,'Missing skills':a.miss.join(', '),Link:o.u||''}})));
+
+/* ---------- boot ---------- */
+$('#sreg').innerHTML=regOpts('Anywhere');$('#gdr').innerHTML=regOpts('Anywhere');$('#heroPic').innerHTML=GLOBE;
+applyTheme();route();renderAll();
+connect();
+getSample().then(async s=>{
+ if(!s){renderAll();return}
+ sampleReady=true;['#planBtn','#gAI','#gGo'].forEach(x=>$(x).disabled=false);
+ try{canSearch=!!(await s.limits()).webSearch}catch(e){}
+ if(!$('#gq').value)$('#gq').value=S.profile.keywords[S.profile.keywords.length-1]||S.profile.focus||'';
+ renderAll();
+});
+}
+</script>
+</body>
+</html>
