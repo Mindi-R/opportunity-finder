@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Opportunity finder</title>
-<meta name="claude:search" content="A personal finder for funded fellowships, research internships, research assistant roles, master's, PhD places and scholarships in any field. Each person uploads their own CV and enters keywords; Claude searches the web to build their list, reads their skills from the CV, and separate eligibility, relevance and admissions agents score each opportunity. It has a master's and PhD finder with an application kit, an applications board and a ranked list of skills to learn. Deep teal, coral and sunflower colours with light and dark modes.">
+<meta name="claude:search" content="A personal finder for funded fellowships, research internships, RA roles, master's, PhDs and scholarships. Each person uploads their CV; Claude searches the web for opportunities and eligibility, relevance and admissions agents score each one. It has a degree finder, an applications board, skills to learn, and puts tracked deadlines in Google Calendar with reminders. Deep teal, coral and sunflower, light and dark.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -222,6 +222,20 @@ summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weig
 .ai h4{margin:10px 0 2px;font-size:15px}
 .ai h4:first-child{margin-top:0}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.calst{display:grid;grid-template-columns:10px minmax(0,1fr);gap:6px 10px;align-items:baseline;margin:14px 0 4px;font-size:15px}
+.calst i{width:10px;height:10px;border-radius:50%;background:var(--line);align-self:center}
+.calst button{grid-column:2;justify-self:start;margin-top:4px}
+.calst.ok i{background:var(--cI)}.calst.warn i{background:var(--sun)}.calst.bad i{background:var(--coral)}
+.calrem{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0}
+.calrem .toggle{min-height:36px;font-size:14px}
+.calrows{margin-top:10px;border-top:1px solid var(--line)}
+.calr{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 12px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.calr .w{font-weight:600}.calr .s{font-size:13px;color:var(--mute)}
+.calr .act{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.calr .act:empty{display:none}
+.calr .act a,.calr .act button{font-size:14px;min-height:36px;padding:6px 10px}
+.on-cal{color:var(--cI);font-weight:600;font-size:14px;white-space:nowrap}
+.calhook{margin-top:8px;font-size:14px;color:var(--mute);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.calhook button{font-size:14px}
 .dates .dr{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 /* drawer */
 #scrim{position:fixed;inset:0;background:var(--scrim);z-index:40}
@@ -346,6 +360,7 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding
   <div>
    <div class="sech"><h2>Coming up</h2></div>
    <div class="panel agenda" id="agenda" style="padding:6px 16px"></div>
+   <div class="calhook" id="agCal"></div>
    <div class="sech" style="margin-top:28px"><h2>Learn next</h2><a class="small" href="#skills">All skills</a></div>
    <div class="panel skmini" id="skmini"></div>
    <details class="panel" style="margin-top:20px"><summary>Add an opportunity yourself</summary>
@@ -460,13 +475,18 @@ footer{font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding
    <details style="margin-top:14px"><summary>CV text&nbsp;<span class="small muted" id="cvLen"></span></summary>
     <textarea id="cvText" aria-label="CV text" style="margin-top:8px;min-height:320px" placeholder="Paste the text of your CV"></textarea>
    </details>
+   <div class="panel sec" id="calP">
+    <h3>Deadline reminders in Google Calendar</h3>
+    <p class="small muted" style="margin-top:6px">Put the deadlines you're tracking (starred or Preparing) and your own dates into your Google Calendar, so your phone and Gmail remind you before each one.</p>
+    <div id="calBox"></div>
+   </div>
    <div class="panel sec">
     <h3>Appearance</h3>
     <div class="ctl" style="margin-top:10px"><select id="themeSel" aria-label="Theme"><option value="system">Match my device</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
    </div>
    <div class="panel sec">
     <h3>Start over</h3>
-    <p class="small muted" style="margin-top:6px">Deletes your CV, profile, list, statuses and the agents' results from this page.</p>
+    <p class="small muted" style="margin-top:6px">Deletes your CV, profile, list, statuses and the agents' results from this page. Events it put in your Google Calendar stay there until you remove them.</p>
     <button class="ghost" id="wipe">Delete my data</button>
    </div>
   </div>
@@ -618,7 +638,7 @@ const BOARD=['Shortlisted','Preparing','Submitted','Interview','Offer','Rejected
 const REGIONS=['Anywhere','Europe','UK','North America','Singapore','Hong Kong','Japan / Korea / Taiwan','Australia / NZ','Middle East','India','Africa','Latin America'];
 
 /* ---------- state ---------- */
-const DEF={profile:{name:'',cv:'',gpa:'',scale:'4',grad:'',country:'',eng:'',focus:'',work:'',keywords:[],types:['F','I','M','P','S'],regions:['Anywhere'],starter:true,skills:{},tips:{},ready:false,ai:null,dates:[],kit:{}},status:{},ai:{},added:[]};
+const DEF={profile:{name:'',cv:'',gpa:'',scale:'4',grad:'',country:'',eng:'',focus:'',work:'',keywords:[],types:['F','I','M','P','S'],regions:['Anywhere'],starter:true,skills:{},tips:{},ready:false,ai:null,dates:[],kit:{},cal:{ev:{},auto:true,rem:[14,3,1],email:'',linked:false}},status:{},ai:{},added:[]};
 const clone=o=>JSON.parse(JSON.stringify(o));
 function convSkills(sk){const out={};Object.entries(sk||{}).forEach(([k,v])=>{if(typeof v==='number'){if(SK[k])out[keyOf(SK[k][0])]={n:SK[k][0],l:v}}else if(v&&v.n)out[k]={n:String(v.n),l:+v.l||0}});return out}
 function migrate(raw){
@@ -629,6 +649,9 @@ function migrate(raw){
  p.skills=convSkills(p.skills);
  ['dates','keywords','types','regions'].forEach(k=>{if(!Array.isArray(p[k]))p[k]=clone(DEF.profile[k])});
  if(!p.tips)p.tips={};if(!p.kit)p.kit={};
+ if(!p.cal||typeof p.cal!=='object')p.cal=clone(DEF.profile.cal);
+ if(!p.cal.ev||typeof p.cal.ev!=='object')p.cal.ev={};
+ if(!Array.isArray(p.cal.rem))p.cal.rem=[14,3,1];
  return p;
 }
 const migAdded=l=>(Array.isArray(l)?l:[]).map(o=>Object.assign({},o,{k:(o.k||[]).map(nameOf)}));
@@ -1170,12 +1193,273 @@ function renderD(){
   ${aiH}</div>
  <div class="dsec"><h3>Details</h3><dl class="facts">
   <dt>Deadline</dt><dd>${o.d?fmtDY(o.d)+(o.ds==='E'?' (estimate: check the page)':' (confirmed)'):'Rolling / not announced'}</dd>
+  ${calDrawerHTML(o)}
   <dt>Funding</dt><dd>${esc(o.f||'–')}</dd>
   <dt>Eligibility</dt><dd>${esc(o.e||'Not recorded: check the page')}</dd>
   <dt>How to apply</dt><dd>${esc(o.a||'–')}</dd>
   ${o.no?`<dt>Notes</dt><dd>${esc(o.no)}</dd>`:''}</dl></div>
  <div class="dsec"><h3>Skills it asks for</h3><p class="small muted">Levels come from your CV. Correct any here and the chance updates.</p><div class="need">${need||'<p class="muted">None recorded.</p>'}</div></div>
  ${o.user?`<div class="dsec"><button class="ghost" id="dDel">Remove from the list</button></div>`:''}</div>`;
+}
+
+/* ---------- Google Calendar ----------
+ Three routes, best first:
+ 1. The viewer's own Google Calendar connector on claude.ai (the mcp capability): one click adds every tracked
+    deadline with popup and Gmail reminders, and remembers the event ids so nothing is added twice.
+    The built-in connector can be read-only for some accounts; then we say so and use route 2.
+ 2. "Add" links to calendar.google.com, prefilled. They open in the viewer's browser, signed in with their own
+    Gmail, so they work for everyone: shared links, GitHub Pages, no connector.
+ 3. An .ics file with the same reminders, for importing all deadlines at once (Google, Apple, Outlook).
+ The schema of create_event is read at run time with describeTool, never assumed. */
+const CAL='Google Calendar';
+const REM=[[14,'2 weeks before'],[7,'1 week before'],[3,'3 days before'],[1,'1 day before']];
+const TRACK=['Shortlisted','Preparing'];
+let C={mcp:null,dl:null,st:'wait',email:'',tools:new Set(),create:null,del:null,busy:new Set(),why:''};
+const calTZ=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'}catch(e){return'UTC'}};
+const ymd=s=>s.replace(/-/g,'');
+const nextDay=s=>{const d=pd(s);d.setDate(d.getDate()+1);return iso(d)};
+function calItems(){
+ const P=S.profile;
+ const opp=O().map(o=>[o,assess(o)]).filter(([o,a])=>o.d&&a.dd!==null&&a.dd>=0&&TRACK.includes(a.st)&&!a.block.length).map(([o])=>itemOf(o));
+ const mine=(P.dates||[]).filter(m=>{const d=daysTo(m.d);return d!==null&&d>=0}).map(m=>({k:'d:'+m.id,d:m.d,t:m.t,det:'One of your own dates, from Opportunity finder.',s:'Your date'}));
+ return opp.concat(mine).sort((a,b)=>a.d<b.d?-1:1);
+}
+function itemOf(o){
+ const u=safeUrl(o.u);
+ const det=[`${T[o.t]}${o.r?' · '+o.r:''}`,o.f?'Funding: '+o.f:'',o.e?'Eligibility: '+o.e:'',o.a?'How to apply: '+o.a:'',o.ds==='E'?'This deadline is an estimate: check the official page.':'',u,'Added by Opportunity finder.'].filter(Boolean).join('\n');
+ return{k:'o:'+o.id,d:o.d,t:'Deadline: '+o.n,det,s:`${T[o.t]} · ${stOf(o)}`,oid:o.id};
+}
+/* An all-day event starts at midnight, so "N days before" fires at 9:00 on that day: N days less 15 hours. */
+const remMins=()=>(S.profile.cal.rem||[]).filter(n=>REM.some(r=>r[0]===n)).sort((a,b)=>b-a).map(n=>n*1440-900);
+const gLink=it=>`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(it.t)}&dates=${ymd(it.d)}/${ymd(nextDay(it.d))}&details=${encodeURIComponent(it.det)}`;
+function icsText(items){
+ const e=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+ const fold=l=>{const out=[];while(l.length>60){out.push(l.slice(0,60));l=' '+l.slice(60)}out.push(l);return out.join('\r\n')};
+ const st=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+ const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Opportunity finder//Deadlines//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Opportunity deadlines'];
+ items.forEach(it=>{
+  L.push('BEGIN:VEVENT',`UID:${it.k.replace(/[^\w.-]/g,'_')}-${ymd(it.d)}@opportunity-finder`,`DTSTAMP:${st}`,`DTSTART;VALUE=DATE:${ymd(it.d)}`,`DTEND;VALUE=DATE:${ymd(nextDay(it.d))}`,`SUMMARY:${e(it.t)}`,`DESCRIPTION:${e(it.det)}`,'TRANSP:TRANSPARENT');
+  remMins().forEach(m=>L.push('BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${e(it.t)}`,`TRIGGER:-PT${m}M`,'END:VALARM'));
+  L.push('END:VEVENT');
+ });
+ L.push('END:VCALENDAR');
+ return L.map(fold).join('\r\n')+'\r\n';
+}
+async function calIcs(){
+ const items=calItems();if(!items.length){toast('Nothing to export yet. Star an opportunity with a deadline, or add your own dates.');return}
+ const data=icsText(items),filename='opportunity-deadlines.ics';
+ if(C.dl){try{await C.dl.save({filename,data});toast('Saved. Open the file, or import it in Google Calendar → Settings → Import & export.')}catch(e){toast(e&&e.code==='declined'?'Download cancelled.':'This view can\'t save files. Use the Add links instead.')}return}
+ if(!window.claude){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/calendar'}));a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Downloaded. Import it in Google Calendar → Settings → Import & export.')}
+}
+
+/* --- reading connector replies, whose exact shape we only learn at run time --- */
+function deepFind(x,keys,test,depth=0){
+ if(!x||typeof x!=='object'||depth>5)return undefined;
+ for(const k of keys)if(typeof x[k]==='string'&&(!test||test(x[k])))return x[k];
+ for(const v of Array.isArray(x)?x:Object.values(x)){const r=deepFind(v,keys,test,depth+1);if(r!==undefined)return r}
+ return undefined;
+}
+function payloadOf(r){
+ if(!r)return null;if(r.payload!==undefined&&typeof r.payload!=='string')return r.payload;
+ const t=(r.content||[]).filter(b=>b&&b.type==='text').map(b=>b.text);
+ for(const s of t){try{return JSON.parse(s)}catch(e){}}
+ return t.join('\n')||r.payload||null;
+}
+const EMAIL=/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/;
+function emailOf(p){
+ if(!p)return'';
+ if(typeof p==='string'){const m=p.match(EMAIL);return m?m[0]:''}
+ const list=Array.isArray(p)?p:(p.calendars||p.items||p.result||p.data||[]);
+ const prim=(Array.isArray(list)?list:[]).find(c=>c&&(c.primary===true||c.isPrimary===true||c.is_primary===true));
+ const pick=o=>deepFind(o,['id','calendarId','calendar_id','summary','email'],v=>EMAIL.test(v));
+ const m=String((prim&&pick(prim))||pick(p)||'').match(EMAIL);
+ return m?m[0]:'';
+}
+/* --- building tool input from the tool's own JSON Schema --- */
+const tyOf=p=>p?Array.isArray(p.type)?p.type.find(t=>t!=='null'):p.type||(p.properties?'object':p.items?'array':undefined):undefined;
+function propsOf(sc){
+ if(!sc)return{};if(sc.properties)return sc.properties;
+ const alt=(sc.anyOf||sc.oneOf||sc.allOf||[]).find(x=>x&&x.properties);return alt?alt.properties:{};
+}
+function offsetISO(date,hh){
+ const d=pd(date);d.setHours(hh,0,0,0);const o=-d.getTimezoneOffset(),sg=o>=0?'+':'-',a=Math.abs(o);
+ return`${date}T${String(hh).padStart(2,'0')}:00:00${sg}${String(Math.floor(a/60)).padStart(2,'0')}:${String(a%60).padStart(2,'0')}`;
+}
+function createInput(sc,it){
+ const P=propsOf(sc),keys=Object.keys(P),out={},pick=ns=>ns.find(n=>n in P);
+ if(keys.length===1&&tyOf(P[keys[0]])==='object'&&propsOf(P[keys[0]])&&Object.keys(propsOf(P[keys[0]])).length){out[keys[0]]=createInput(P[keys[0]],it);return out}
+ const put=(ns,fn)=>{const k=pick(ns);if(k){const v=fn(P[k],k);if(v!==undefined)out[k]=v}return k};
+ const tz=calTZ(),startK=pick(['start','start_time','startTime','start_datetime','startDateTime','start_date','startDate']);
+ const sp=startK&&P[startK],objStyle=tyOf(sp)==='object',hasDate=objStyle&&('date' in propsOf(sp)||!('dateTime' in propsOf(sp)));
+ const allDayK=pick(['all_day','allDay','is_all_day','isAllDay']);
+ /* All day when the schema can say so plainly; otherwise 9:00 to 9:30 local on the deadline day. */
+ const allDay=(objStyle&&hasDate)||(!!allDayK&&tyOf(P[allDayK])==='boolean');
+ const mins=allDay?remMins():remMins().map(m=>m+540);
+ const when=(p,k,isEnd)=>{
+  const ty=tyOf(p);
+  if(ty==='object'){if(allDay)return{date:isEnd?nextDay(it.d):it.d};return{dateTime:offsetISO(it.d,9).replace(':00:00',isEnd?':30:00':':00:00'),timeZone:tz}}
+  if(ty==='string'||!ty){if(allDay&&(p&&p.format==='date'||/date$/i.test(k)))return isEnd?nextDay(it.d):it.d;const s=offsetISO(it.d,9);return isEnd?s.replace('T09:00:00','T09:30:00'):s}
+  return undefined;
+ };
+ put(['summary','title','name','event_title','eventTitle','subject'],()=>it.t);
+ put(['description','details','notes','body'],()=>it.det);
+ put(['calendarId','calendar_id','calendarID','calendar'],p=>tyOf(p)==='string'||!tyOf(p)?'primary':undefined);
+ if(startK)out[startK]=when(sp,startK,false);
+ put(['end','end_time','endTime','end_datetime','endDateTime','end_date','endDate'],(p,k)=>when(p,k,true));
+ if(allDayK&&tyOf(P[allDayK])==='boolean')out[allDayK]=allDay;
+ put(['timeZone','time_zone','timezone'],p=>tyOf(p)==='string'?tz:undefined);
+ put(['transparency'],p=>tyOf(p)==='string'?'transparent':undefined);
+ put(['reminders','reminder','notifications','reminder_minutes','reminderMinutes'],p=>{
+  const ty=tyOf(p),ov=mins.map(m=>({method:'popup',minutes:m}));
+  if(mins.length)ov.splice(1,0,{method:'email',minutes:mins[Math.min(1,mins.length-1)]});
+  if(ty==='object'){const pp=propsOf(p);const o={};if('useDefault' in pp||'use_default' in pp)o['useDefault' in pp?'useDefault':'use_default']=!mins.length;if('overrides' in pp)o.overrides=ov.slice(0,5);return Object.keys(o).length?o:undefined}
+  if(ty==='array'){const itT=tyOf(p.items);return itT==='integer'||itT==='number'?mins.slice(0,5):ov.slice(0,5)}
+  if(ty==='integer'||ty==='number')return mins[mins.length-1];
+  return undefined;
+ });
+ const miss=(sc&&sc.required||[]).filter(r=>!(r in out));
+ if(miss.length)throw{code:'schema',message:'The calendar tool asks for '+miss.join(', ')};
+ if(!startK)throw{code:'schema',message:'The calendar tool has no start date field'};
+ return out;
+}
+function deleteInput(sc,id){
+ const P=propsOf(sc),out={},k=['eventId','event_id','eventID','id'].find(n=>n in P);
+ if(!k)throw{code:'schema'};out[k]=id;
+ const c=['calendarId','calendar_id','calendarID','calendar'].find(n=>n in P);if(c)out[c]='primary';
+ const miss=(sc.required||[]).filter(r=>!(r in out));if(miss.length)throw{code:'schema'};
+ return out;
+}
+/* --- connector states, one per error code that has its own fix --- */
+function calState(e){
+ const c=e&&e.code;
+ return c==='needs_reauth'?'auth':['server_not_connected','server_not_found','selection_required'].includes(c)?'off':['not_in_manifest','approval_required','consent_required'].includes(c)?'denied':c==='blocked_by_policy'?'blocked':['not_granted','capability_disabled','capability_removed','held_export'].includes(c)?'none':'err';
+}
+const AMBIG=['server_unavailable','upstream_error','cancelled','response_too_large'];
+async function calBoot(){
+ const c=window.claude;
+ if(!c||!c.use){C.st='none';renderCal();return}
+ const [m,d]=await Promise.all([c.use('mcp').catch(()=>null),c.use('downloads').catch(()=>null)]);
+ C.mcp=m;C.dl=d;C.st=m?'idle':'none';renderCal();
+ if(m&&S.profile.cal.linked)calConnect(true);
+}
+async function calConnect(quiet){
+ if(!C.mcp||C.st==='connecting')return;
+ C.st='connecting';C.why='';renderCal();
+ try{
+  const r=await C.mcp.callTool(CAL,'list_calendars',{});
+  C.email=emailOf(payloadOf(r))||S.profile.cal.email||'';
+  let names=[];try{const lt=await C.mcp.listTools(CAL);names=((lt.servers||[])[0]||{}).tools||[];names=names.map(t=>t.name)}catch(e){}
+  C.tools=new Set(names);
+  C.create=null;C.del=null;
+  if(C.tools.has('create_event'))try{C.create=(await C.mcp.describeTool(CAL,'create_event')).inputSchema||null}catch(e){}
+  if(C.tools.has('delete_event'))try{C.del=(await C.mcp.describeTool(CAL,'delete_event')).inputSchema||null}catch(e){}
+  C.st=C.create?'ok':'readonly';
+  const P=S.profile.cal;P.linked=true;if(C.email)P.email=C.email;save('profile');
+  if(!quiet)toast(C.st==='ok'?`Linked to Google Calendar${C.email?' as '+C.email:''}.`:'Linked, but your Google Calendar connector can only read. Use the Add links instead.');
+ }catch(e){
+  C.st=calState(e);C.why=e&&e.code==='tool_error'?String(e.message||'').slice(0,200):'';
+  if(e&&e.retryable&&quiet){C.st='idle'}
+ }
+ renderCal();
+}
+async function calAdd(it,quiet){
+ if(C.st!=='ok'||C.busy.has(it.k))return false;
+ C.busy.add(it.k);renderCal();
+ const ev=S.profile.cal.ev;
+ try{
+  const old=ev[it.k];
+  if(old&&old.id&&old.d!==it.d&&C.del){try{await C.mcp.callTool(CAL,'delete_event',deleteInput(C.del,old.id))}catch(e){}}
+  const r=await C.mcp.callTool(CAL,'create_event',createInput(C.create,it));
+  const p=payloadOf(r);
+  const id=deepFind(p,['id','eventId','event_id'])||'';
+  const link=safeUrl(deepFind(p,['htmlLink','html_link','link','url'],v=>/^https:\/\//.test(v))||'');
+  ev[it.k]={id,d:it.d,u:link,t:it.t};save('profile');
+  if(!quiet)toast('Added to your Google Calendar, with reminders.');
+  return true;
+ }catch(e){
+  const c=e&&e.code;
+  if(c==='schema'){C.st='readonly';C.why='This calendar connector asks for details the page can\'t fill in.';if(!quiet)toast('Your calendar connector needs a different format. Use the Add link instead.')}
+  else if(AMBIG.includes(c)){ev[it.k]={d:it.d,t:it.t,unk:1};save('profile');if(!quiet)toast('Google Calendar didn\'t answer in time. Check your calendar before adding it again.')}
+  else if(c==='tool_error'){if(!quiet)toast('Google Calendar refused it: '+String(e.message||'').slice(0,140))}
+  else{C.st=calState(e);if(!quiet)toast(calMsg())}
+  return false;
+ }finally{C.busy.delete(it.k);renderCal();renderD()}
+}
+async function calAll(){
+ const todo=calItems().filter(it=>{const e=S.profile.cal.ev[it.k];return!e||(!e.unk&&e.d!==it.d)});
+ if(!todo.length){toast('Everything you track is already in your calendar.');return}
+ let ok=0;
+ for(let i=0;i<todo.length;i++){
+  if(C.st!=='ok')break;
+  toast(`Adding to Google Calendar… ${i+1} of ${todo.length}`,Math.round(i/todo.length*100),true);
+  if(await calAdd(todo[i],true))ok++;
+ }
+ toast(ok===todo.length?`Added ${ok} deadline${ok===1?'':'s'} with reminders.`:`Added ${ok} of ${todo.length}. ${C.st==='ok'?'Check the rows marked below.':calMsg()}`);
+}
+async function calRemove(k){
+ const e=S.profile.cal.ev[k];if(!e)return;
+ if(e.id&&C.st==='ok'&&C.del){
+  C.busy.add(k);renderCal();
+  try{await C.mcp.callTool(CAL,'delete_event',deleteInput(C.del,e.id));toast('Removed from your Google Calendar.')}
+  catch(x){C.busy.delete(k);renderCal();toast(x&&x.code==='tool_error'?'Google Calendar couldn\'t find it. It may already be gone.':'Couldn\'t reach Google Calendar. Try again in a moment.');if(!(x&&x.code==='tool_error'))return}
+  C.busy.delete(k);
+ }
+ delete S.profile.cal.ev[k];save('profile');renderCal();renderD();
+}
+/* Starring or adding a date while linked with auto on: add the new ones. Runs only from the viewer's own click. */
+function calAuto(){
+ if(C.st!=='ok'||!S.profile.cal.auto)return;
+ calItems().filter(it=>!S.profile.cal.ev[it.k]).slice(0,10).forEach(it=>calAdd(it,true).then(ok=>{if(ok)toast(`Added “${it.t.replace(/^Deadline: /,'').slice(0,60)}” to your Google Calendar.`)}));
+}
+function calMsg(){
+ return{
+  auth:'Your Google Calendar connection has expired. Reconnect it in claude.ai Settings → Connectors, then press Try again.',
+  off:'Google Calendar isn\'t connected to your Claude account. Add it in claude.ai Settings → Connectors, then press Try again.',
+  denied:'You didn\'t allow this page to use Google Calendar. Press Link Google Calendar to be asked again.',
+  blocked:'Google Calendar isn\'t available to this page for your account.',
+  none:'Linking a calendar works when this page is open in Claude. The Add links below work anywhere.',
+  readonly:'Your Google Calendar connector can read but not add events, so use the Add links (one click each) or the calendar file.',
+  err:'Couldn\'t reach Google Calendar. Try again in a moment.'
+ }[C.st]||'';
+}
+function calStatusHTML(){
+ const P=S.profile.cal,em=C.email||P.email;
+ const row=(cls,txt,btn)=>`<div class="calst ${cls}"><i></i><span>${txt}</span>${btn||''}</div>`;
+ switch(C.st){
+  case 'wait':return row('','Checking for Google Calendar…');
+  case 'idle':return row('','Link the Google account you use with Gmail. Claude asks you to allow it, and events go into your own calendar only.','<button class="cta" id="calLink">Link Google Calendar</button>');
+  case 'connecting':return row('warn','Linking to Google Calendar…');
+  case 'ok':return row('ok',`Linked${em?` as <b>${esc(em)}</b>`:''}. Reminders go to your phone and to your Gmail.`);
+  case 'readonly':return row('warn',`Linked${em?` as <b>${esc(em)}</b>`:''}, read-only. ${esc(C.why||calMsg())}`);
+  case 'none':return row('',esc(calMsg()));
+  default:return row('bad',esc(C.why||calMsg()),C.mcp?'<button class="ghost" id="calLink">Try again</button>':'');
+ }
+}
+function renderCal(){
+ const box=$('#calBox');if(!box)return;
+ const f=document.activeElement,fs=f&&box.contains(f)?(f.id?'#'+f.id:f.dataset.calrem?`[data-calrem="${f.dataset.calrem}"]`:''):'';
+ const P=S.profile.cal,items=calItems(),ok=C.st==='ok';
+ const todo=items.filter(it=>{const e=P.ev[it.k];return!e||(!e.unk&&e.d!==it.d)}).length;
+ const rem=`<div class="small muted" style="margin-top:12px">Remind me</div><div class="calrem">${REM.map(([n,l])=>`<label class="toggle"><input type="checkbox" data-calrem="${n}" ${P.rem.includes(n)?'checked':''}> ${l}</label>`).join('')}</div>`;
+ const acts=`<div class="btns" style="margin:10px 0 0">${ok?`<button class="cta" id="calAllBtn" ${todo?'':'disabled'}>${todo?`Add ${todo} deadline${todo===1?'':'s'} to my calendar`:'All in your calendar'}</button>`:''}${(C.dl||!window.claude)&&items.length?'<button class="ghost" id="calIcs">Download calendar file (.ics)</button>':''}</div>${ok?`<label class="toggle"><input type="checkbox" id="calAutoT" ${P.auto?'checked':''}> Add new ones when I star an opportunity or add a date</label>`:''}`;
+ const rows=items.map(it=>{
+  const e=P.ev[it.k],d=pd(it.d),busy=C.busy.has(it.k),moved=e&&!e.unk&&e.d!==it.d;
+  const state=busy?'<span class="small muted">Adding…</span>':e&&!moved?(e.unk?'<span class="small muted">May be in your calendar</span>':`<span class="on-cal">In your calendar</span>${e.u?` <a class="small" href="${esc(e.u)}" target="_blank" rel="noopener">Open</a>`:''}<button class="link" data-calrm="${esc(it.k)}">Remove</button>`):ok?`<button class="ghost" data-caladd="${esc(it.k)}">${moved?'Update date':'Add'}</button>`:'';
+  return`<div class="calr"><div class="w">${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}</div><div><div>${esc(it.t.replace(/^Deadline: /,''))}</div><div class="s">${esc(it.s)}${moved?' · date changed':''}</div></div><div class="act">${state}${!ok||e&&e.unk?`<a class="btn ghost" href="${esc(gLink(it))}" target="_blank" rel="noopener" aria-label="Add ${esc(it.t)} to Google Calendar">${ok?'Add again':'Add to Google Calendar'}</a>`:''}</div></div>`;
+ }).join('');
+ const gone=Object.entries(P.ev).filter(([k,e])=>!items.some(it=>it.k===k)&&e.id&&daysTo(e.d)!==null&&daysTo(e.d)>=0);
+ const goneH=gone.length&&ok?`<p class="small muted" style="margin-top:12px">No longer tracked but still in your calendar: ${gone.map(([k,e])=>`${esc(String(e.t||'').replace(/^Deadline: /,''))} <button class="link" data-calrm="${esc(k)}">Remove</button>`).join('; ')}</p>`:'';
+ const help=!ok&&items.length?`<p class="small muted" style="margin-top:10px">Each Add link opens Google Calendar in your browser with the event filled in. It uses whichever Google account you're signed in to there, and your calendar's default notification. ${C.dl||!window.claude?'The calendar file carries the reminders you ticked above; import it in Google Calendar → Settings → Import &amp; export.':''}</p>`:'';
+ box.innerHTML=calStatusHTML()+rem+acts+(items.length?`<div class="calrows">${rows}</div>`:'<p class="small muted" style="margin-top:12px">Nothing to add yet. Star an opportunity with a deadline, set one to Preparing, or add your own dates on the left.</p>')+goneH+help;
+ const n=items.length,inCal=items.filter(it=>{const e=P.ev[it.k];return e&&!e.unk&&e.d===it.d}).length;
+ if(fs){const g=box.querySelector(fs);if(g)g.focus()}
+ $('#agCal').innerHTML=!n?'':ok&&inCal===n?`<span>All ${n} tracked dates are in your Google Calendar.</span>`:`<span>${ok?`${n-inCal} of ${n} tracked dates aren't in your calendar yet.`:'Get reminders on your phone and in Gmail.'}</span><button class="link" data-gocal>Add to Google Calendar</button>`;
+}
+function calDrawerHTML(o){
+ if(!o.d||daysTo(o.d)===null||daysTo(o.d)<0)return'';
+ const it=itemOf(o),e=S.profile.cal.ev[it.k],ok=C.st==='ok';
+ if(e&&!e.unk&&e.d===o.d)return`<dt>Calendar</dt><dd><span class="on-cal">In your Google Calendar</span>${e.u?` · <a href="${esc(e.u)}" target="_blank" rel="noopener">Open</a>`:''}</dd>`;
+ return`<dt>Calendar</dt><dd>${ok?`<button class="ghost" id="dCal" ${C.busy.has(it.k)?'disabled':''}>${C.busy.has(it.k)?'Adding…':'Add to my Google Calendar'}</button>`:`<a href="${esc(gLink(it))}" target="_blank" rel="noopener">Add to Google Calendar</a>`}</dd>`;
 }
 
 /* ---------- route & render ---------- */
@@ -1186,7 +1470,7 @@ function route(){
  $$('nav a').forEach(a=>{if(a.dataset.v===v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
  window.scrollTo(0,0);
 }
-function renderAll(){renderGrad();renderHome();renderBoard();renderSkills();renderProfile();if(found.length)renderFound();if(gfound.length)renderGFound();renderD()}
+function renderAll(){renderGrad();renderHome();renderBoard();renderSkills();renderProfile();if(found.length)renderFound();if(gfound.length)renderGFound();renderCal();renderD()}
 
 /* ---------- files ---------- */
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
@@ -1226,7 +1510,7 @@ function addSkill(inputId){const el=document.getElementById(inputId);if(!el)retu
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
  const t=e.target;
- const star=t.closest('[data-star]');if(star){const o=byId(star.dataset.star);const st=stOf(o);S.status[o.id]=st==='Shortlisted'?'Not started':'Shortlisted';save('status');renderAll();toast(S.status[o.id]==='Shortlisted'?'Added to your shortlist.':'Removed from your shortlist.');return}
+ const star=t.closest('[data-star]');if(star){const o=byId(star.dataset.star);const st=stOf(o);S.status[o.id]=st==='Shortlisted'?'Not started':'Shortlisted';save('status');renderAll();toast(S.status[o.id]==='Shortlisted'?'Added to your shortlist.':'Removed from your shortlist.');calAuto();return}
  const sk=t.closest('[data-skn]');if(sk){setLv(sk.dataset.skn,sk.dataset.l);save('profile');renderAll();return}
  const rm=t.closest('[data-rmsk]');if(rm){const s=S.profile.skills[rm.dataset.rmsk];if(s)s.l=0;save('profile');renderAll();return}
  const op=t.closest('[data-open]');if(op&&!t.closest('a,select,input')){openD(op.dataset.open);return}
@@ -1242,8 +1526,15 @@ document.addEventListener('click',e=>{
  const sr=t.closest('[data-src]');if(sr){ui.src=sr.dataset.src;renderList();return}
  const tr=t.closest('[data-try]');if(tr){exploreSearch(tr.dataset.try);return}
  const rq=t.closest('[data-rmq]');if(rq){const q=rq.dataset.rmq;S.added=S.added.filter(o=>o.q!==q||S.status[o.id]);save('added');S.profile.keywords=S.profile.keywords.filter(k=>k!==q);save('profile');renderAll();toast(`Removed “${q}”.`);return}
+ const ca=t.closest('[data-caladd]');if(ca){const it=calItems().find(x=>x.k===ca.dataset.caladd);if(it)calAdd(it);return}
+ const cr=t.closest('[data-calrm]');if(cr){calRemove(cr.dataset.calrm);return}
+ const gc=t.closest('[data-gocal]');if(gc){location.hash='#profile';setTimeout(()=>{const p=$('#calP');if(p)p.scrollIntoView({block:'start'})},60);return}
  const b=t.closest('button');if(!b)return;
  switch(b.id){
+  case 'calLink':calConnect(false);break;
+  case 'calAllBtn':calAll();break;
+  case 'calIcs':calIcs();break;
+  case 'dCal':{const o=byId(dId);if(o)calAdd(itemOf(o));break}
   case 'themeBtn':setTheme(effTheme()==='dark'?'light':'dark');break;
   case 'cvUp':case 'cvPick':$('#cvFile').click();break;
   case 'aiAll':aiAll('short');break;
@@ -1255,13 +1546,13 @@ document.addEventListener('click',e=>{
   case 'dClose':closeD();break;
   case 'dAI':aiOne(dId);break;
   case 'dDel':{const id=dId;S.added=S.added.filter(o=>o.id!==id);delete S.ai[id];save('added');save('ai',id);closeD();renderAll();break}
-  case 'ndAdd':{const d=$('#ndD').value,x=$('#ndT').value.trim();if(!d||!x){toast('Give the date and what happens.');break}S.profile.dates.push({id:'d'+Date.now(),d,t:x});$('#ndD').value='';$('#ndT').value='';save('profile');renderAll();break}
-  case 'ndPasteGo':{let n=0;$('#ndPaste').value.split('\n').forEach(l=>{const m=l.trim().match(/^(\d{4}-\d{2}-\d{2})\s+(.+)$/);if(m){S.profile.dates.push({id:'d'+Date.now()+n,d:m[1],t:m[2].slice(0,120)});n++}});$('#ndPaste').value='';save('profile');renderAll();toast(n?`Added ${n} dates.`:'No lines like “2027-05-17 Final exams start” found.');break}
+  case 'ndAdd':{const d=$('#ndD').value,x=$('#ndT').value.trim();if(!d||!x){toast('Give the date and what happens.');break}S.profile.dates.push({id:'d'+Date.now(),d,t:x});$('#ndD').value='';$('#ndT').value='';save('profile');renderAll();calAuto();break}
+  case 'ndPasteGo':{let n=0;$('#ndPaste').value.split('\n').forEach(l=>{const m=l.trim().match(/^(\d{4}-\d{2}-\d{2})\s+(.+)$/);if(m){S.profile.dates.push({id:'d'+Date.now()+n,d:m[1],t:m[2].slice(0,120)});n++}});$('#ndPaste').value='';save('profile');renderAll();toast(n?`Added ${n} dates.`:'No lines like “2027-05-17 Final exams start” found.');if(n)calAuto();break}
   case 'wipe':{
    if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Tap again to delete everything';setTimeout(()=>{b.dataset.arm='';b.textContent='Delete my data'},5000);break}
    const ids=Object.keys(S.ai);S=clone(DEF);found=[];gfound=[];ui.src='all';lsSave();
    if(db&&loaded){['profile','status','added'].forEach(p=>db.doc(`${base}/${p}`).delete().catch(()=>{}));ids.forEach(id=>db.doc(`${base}/lists/ai/${id}`).delete().catch(()=>{}))}
-   location.hash='#home';renderAll();toast('Your data has been deleted.');break}
+   C.email='';location.hash='#home';renderAll();toast('Your data has been deleted. Events already in your Google Calendar stay there.');break}
  }
 });
 $('#scrim').addEventListener('click',closeD);
@@ -1278,7 +1569,9 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('change',e=>{
  const t=e.target;
- if(t.id==='dSt'){S.status[dId]=t.value;save('status');renderAll();return}
+ if(t.id==='dSt'){S.status[dId]=t.value;save('status');renderAll();calAuto();return}
+ if(t.dataset.calrem){const n=+t.dataset.calrem,P=S.profile.cal;P.rem=t.checked?[...new Set([...P.rem,n])]:P.rem.filter(x=>x!==n);save('profile');renderCal();return}
+ if(t.id==='calAutoT'){S.profile.cal.auto=t.checked;save('profile');return}
  if(t.id==='cvFile'){handleFile(t.files[0]);t.value='';return}
  if(t.id==='themeSel'){setTheme(t.value);return}
  if(t.dataset.pf==='scale'){S.profile.scale=t.value;save('profile');renderAll();return}
@@ -1312,7 +1605,7 @@ addEventListener('claude:export',e=>e.detail.setRows('#list',O().map(o=>{const a
 /* ---------- boot ---------- */
 $('#sreg').innerHTML=regOpts('Anywhere');$('#gdr').innerHTML=regOpts('Anywhere');$('#heroPic').innerHTML=GLOBE;
 applyTheme();route();renderAll();
-connect();
+connect().finally(calBoot);
 getSample().then(async s=>{
  if(!s){renderAll();return}
  sampleReady=true;['#planBtn','#gAI','#gGo'].forEach(x=>$(x).disabled=false);

@@ -20,11 +20,16 @@ It is a single HTML page with no build step and no server. It runs fully inside 
 - **Saved**: a simple board to track where you are with each application.
 - **Skills to learn**: the skills your saved and shown opportunities ask for, compared with what your CV shows. You can ask "How do I learn this?" or for a 12-week plan.
 - **My CV**: upload a PDF or Word (.docx) CV, or paste the text. You can edit your skills, add your own deadlines, choose a light or dark theme, and delete your data.
+- **Deadline reminders in Google Calendar**: the deadlines you track (starred or *Preparing*) and your own dates can go into your Google Calendar, so your phone and Gmail remind you before each one. Pick when: 2 weeks, 1 week, 3 days or 1 day before. There are three ways, and the page shows whichever ones work where you are:
+  - **Link Google Calendar** (on claude.ai): uses *your own* Google Calendar connector in Claude. One click adds every tracked deadline as an all-day event with popup reminders and an email reminder to your Gmail. It remembers what it added, so nothing is added twice, and it can add new ones as you star them. Claude's built-in Google Calendar connector is read-only for some accounts; the page then says so and falls back to the links below.
+  - **Add to Google Calendar** links on each deadline (and in each opportunity's details): open Google Calendar in your browser, signed in with your own Gmail, with the event filled in. They work everywhere, including GitHub Pages and shared links. They use your calendar's default notification.
+  - **Download calendar file (.ics)**: every tracked deadline in one file with the reminders you picked, to import in Google Calendar (Settings → Import & export), Apple Calendar or Outlook.
 
 ## Privacy
 
 - Your CV is read in your browser. It is sent only to Claude, through your own claude.ai account, to rate your skills and estimate your chances.
 - Web searches send only your keywords, types and regions, never your CV.
+- Google Calendar: the page only adds and removes the deadline events it made, through your own connector and only after you click *Link Google Calendar* and allow it. It reads your calendar list once, to show which Google account is linked. Deleting your data here leaves events already in your calendar alone.
 - On claude.ai, your data is saved privately to your own account. Anywhere else it stays in your browser's local storage.
 - If someone shares the link with you, everything runs under **your** Claude account and usage, not theirs, and you can't see each other's data.
 
@@ -39,7 +44,7 @@ python3 -m http.server 8000
 # then open http://localhost:8000
 ```
 
-Without Claude you can still browse and filter the starter list, see typical odds, upload a CV, save opportunities and edit your skills. Web search and the AI agents need Claude.
+Without Claude you can still browse and filter the starter list, see typical odds, upload a CV, save opportunities, edit your skills and put deadlines in Google Calendar with the Add links or the .ics file. Web search, the AI agents and one-click calendar sync need Claude.
 
 It also works on GitHub Pages: Settings → Pages → deploy from the `main` branch.
 
@@ -54,7 +59,8 @@ These are rough guides, not predictions. Most base rates are estimates, not publ
 
 - Plain HTML, CSS and JavaScript in one file, with no framework.
 - [pdf.js](https://mozilla.github.io/pdf.js/) and [mammoth.js](https://github.com/mwilliamson/mammoth.js) (loaded from cdnjs) read the CV.
-- Claude artifact runtime (`window.claude`) for Claude requests, web search and per-user storage.
+- Claude artifact runtime (`window.claude`) for Claude requests, web search and per-user storage, and its `mcp` capability for the viewer's own Google Calendar connector (`list_calendars`, `create_event`, `delete_event`). The page reads `create_event`'s input schema at run time with `describeTool` instead of assuming one.
+- Plain `calendar.google.com/calendar/render?action=TEMPLATE` links and a generated iCalendar file for everyone else.
 
 ## Project layout
 
